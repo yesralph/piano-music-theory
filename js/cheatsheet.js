@@ -7,6 +7,54 @@
 
 export const CHEAT_SHEET = [
   {
+    id: 'intervals-cheatsheet',
+    title: '★ Chromatic Scale & Intervals Cheat Sheet',
+    body: `
+      <h3>1. Chromatic Scale — 12 Semitones (C to C Octave)</h3>
+      <table class="cheat-table">
+        <thead><tr><th>No.</th><th>Note</th><th>Enharmonic / Note</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>C</td><td></td></tr>
+          <tr><td>2</td><td>C♯</td><td>D♭</td></tr>
+          <tr><td>3</td><td>D</td><td></td></tr>
+          <tr><td>4</td><td>D♯</td><td>E♭</td></tr>
+          <tr><td>5</td><td>E</td><td></td></tr>
+          <tr><td>6</td><td>F</td><td></td></tr>
+          <tr class="cheat-highlight"><td>7</td><td>F♯ / G♭</td><td>TRITONE MIDPOINT</td></tr>
+          <tr><td>8</td><td>G</td><td></td></tr>
+          <tr><td>9</td><td>G♯</td><td>A♭</td></tr>
+          <tr><td>10</td><td>A</td><td></td></tr>
+          <tr><td>11</td><td>A♯</td><td>B♭</td></tr>
+          <tr><td>12</td><td>B</td><td></td></tr>
+          <tr><td>13</td><td>C</td><td>Octave (12 half-steps)</td></tr>
+        </tbody>
+      </table>
+      <h3>2. Intervals — Qualities</h3>
+      <p>P = Perfect, m = minor, M = Major, A = Augmented, D = Diminished.<br>
+      <strong>Rule: 1-4-5-8 are Perfect intervals. 2-3-6-7 are Major/minor.</strong></p>
+      <table class="cheat-table">
+        <thead><tr><th>Interval</th><th>Half-steps</th><th>Quality</th><th>Full Name</th></tr></thead>
+        <tbody>
+          <tr><td>1 — Unison</td><td>0</td><td>P</td><td>Perfect Unison</td></tr>
+          <tr><td>♭2 — minor 2nd</td><td>1</td><td>m</td><td>minor 2nd</td></tr>
+          <tr><td>2 — Major 2nd</td><td>2</td><td>M</td><td>Major 2nd</td></tr>
+          <tr><td>♭3 — minor 3rd</td><td>3</td><td>m</td><td>minor 3rd</td></tr>
+          <tr><td>3 — Major 3rd</td><td>4</td><td>M</td><td>Major 3rd</td></tr>
+          <tr><td>4 — Perfect 4th</td><td>5</td><td>P</td><td>Perfect 4th</td></tr>
+          <tr class="cheat-highlight"><td>♯4 / ♭5</td><td>6</td><td>A4 / D5</td><td>Tritone</td></tr>
+          <tr><td>5 — Perfect 5th</td><td>7</td><td>P</td><td>Perfect 5th</td></tr>
+          <tr><td>♭6 — minor 6th</td><td>8</td><td>m</td><td>minor 6th</td></tr>
+          <tr><td>6 — Major 6th</td><td>9</td><td>M</td><td>Major 6th</td></tr>
+          <tr><td>♭7 — minor 7th</td><td>10</td><td>m</td><td>minor 7th</td></tr>
+          <tr><td>7 — Major 7th</td><td>11</td><td>M</td><td>Major 7th</td></tr>
+          <tr><td>8 — Octave</td><td>12</td><td>P</td><td>Perfect Octave</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Tips:</strong> ♭ = flat (down 1 half-step), ♯ = sharp (up 1),
+      natural = white key. The tritone at 6 half-steps splits the octave
+      exactly in half.</p>`,
+  },
+  {
     id: 'rhythm',
     title: '1 · Rhythm & time signatures',
     body: `
@@ -117,8 +165,8 @@ export function cheatSheetHtml() {
   return `
     <p class="cheat-intro">Your Grade 5 cheat sheet, organised by district.
     Open a section to check the rule, then head back into the kingdom.</p>
-    ${CHEAT_SHEET.map((s) => `
-      <details class="cheat-section">
+    ${CHEAT_SHEET.map((s, i) => `
+      <details class="cheat-section" ${i === 0 ? 'open' : ''}>
         <summary>${s.title}</summary>
         <div class="cheat-body">${s.body}</div>
       </details>`).join('')}`;
