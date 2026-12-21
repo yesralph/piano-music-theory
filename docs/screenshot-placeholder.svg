@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="440" viewBox="0 0 880 440">
+  <rect width="880" height="440" fill="#f7f0dd"/>
+  <rect x="40" y="40" width="800" height="360" rx="24" fill="#cfe8d8" stroke="#d9c48f" stroke-width="4"/>
+  <path d="M90 340 C 240 180, 360 360, 500 220 S 700 120, 790 100" fill="none"
+        stroke="#8a5a2b" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round"/>
+  <text x="440" y="210" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="700" fill="#264653">Piano Theory Crew</text>
+  <text x="440" y="252" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#5a6b76">Screenshot placeholder — replace with the expedition map</text>
+</svg>

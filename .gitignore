@@ -1,0 +1,9 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local tooling (the game itself has no dependencies or build step)
+node_modules/
+*.log
