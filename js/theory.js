@@ -253,7 +253,7 @@ function ch1Text(rng, diff) {
     return mcq(rng, {
       ...base,
       stem: `Study the bracketed notes. Tick (✓) one box to name the group and say how many ordinary quavers it lasts as long as.`,
-      diagram: { type: 'staff', clef: 'treble', timeSig: '4/4', notes, brackets: [{ from: 0, to: n - 1, label: String(n) }] },
+      diagram: { type: 'staff', clef: 'treble', timeSig: n === 2 ? '6/8' : '4/4', notes, brackets: [{ from: 0, to: n - 1, label: String(n) }] },
       explanation: `A ${name} is ${n} notes played in the time of ${equalTo}. The bracket and number are the writing to look for.`,
     }, `${name} — time of ${equalTo}`,
     ['triplet — time of 2', 'quintuplet — time of 4', 'sextuplet — time of 4', 'duplet — time of 3']
@@ -290,7 +290,7 @@ function ch2Text(rng) {
       stem: `The note shown is rewritten one octave higher. Tick (✓) one box to name the new note.`,
       diagram: { type: 'staff', clef: 'treble', notes: [{ name: note, dur: 'minim' }] },
       explanation: 'An octave keeps the same letter name and moves the number up by one.',
-    }, answer, [transposeNote(note, 7, 10), transposeNote(note, 8, 14), note]);
+    }, answer, [transposeNote(note, 7, 11), transposeNote(note, 8, 14), note]);
   }
   const [note, answer] = pick(rng, [
     ['F♯4', 'G♭4'], ['D♯4', 'E♭4'], ['A♯3', 'B♭3'], ['C♯4', 'D♭4'], ['G♯4', 'A♭4'],
@@ -409,8 +409,8 @@ function ch5Text(rng, diff) {
   }
   if (variant === 'bracket') {
     let filler = transposeNote(upper, -2, -4);
-    if (/𝄫|𝄪/.test(filler)) filler = transposeNote(lower, 2, 4);
-    if (/𝄫|𝄪/.test(filler)) filler = lower;
+    if (/𝄫|𝄪|C♭|F♭|E♯|B♯/.test(filler)) filler = transposeNote(lower, 2, 4);
+    if (/𝄫|𝄪|C♭|F♭|E♯|B♯/.test(filler)) filler = lower;
     const melody = [lower, upper, filler, transposeNote(lower, 4, 7)];
     return mcq(rng, {
       ...base,
@@ -565,9 +565,12 @@ function ch7Text(rng) {
     const diagram = variant === 'ornament'
       ? {
           type: 'staff', clef: 'treble',
-          notes: ORNAMENT_NOTES[name].map((n, i) => ({
+          notes: ORNAMENT_NOTES[name].map((n, i, arr) => ({
             name: n,
-            dur: name === 'appoggiatura' ? (i === 0 ? 'crotchet' : 'crotchet') : 'semiquaver',
+            dur: name === 'appoggiatura' ? 'crotchet'
+              : (name.includes('mordent') && i === arr.length - 1) ? 'crotchet'
+              : name === 'acciaccatura' && i === arr.length - 1 ? 'crotchet' : 'semiquaver',
+            small: name === 'acciaccatura' && i === 0,
           })),
           brackets: [{ from: 0, to: ORNAMENT_NOTES[name].length - 1, label: '1' }],
         }
@@ -666,7 +669,8 @@ function listeningNote(rng, chapter, diff) {
       audio: { type: 'notes', notes: [target], reference },
       explanation: `${reference} to ${target} is a ${intervalLabel(interval)}. Sing it back from the reference to check.`,
     }, intervalLabel(interval),
-    shuffle(rng, INTERVALS.filter((i) => i !== interval && i[2] !== interval[2])).slice(0, 3).map(intervalLabel));
+    shuffle(rng, INTERVALS.filter((i) => i !== interval && i[2] !== interval[2]
+      && !(i[2] === 6 && interval[2] !== 6 && rng() < 0.5))).slice(0, 3).map(intervalLabel));
   }
   if (variant === 'scale') {
     const tonic = pick(rng, ['C', 'D', 'G', 'A', 'E']);

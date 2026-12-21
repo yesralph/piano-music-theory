@@ -44,6 +44,9 @@ for (let seed = 0; seed < 3000; seed++) {
         fail(where, 'aug4 and dim5 both offered in listening interval (same sound)');
       }
       if (/𝄫|𝄪/.test(q.stem)) fail(where, `double accidental in stem: ${q.stem}`);
+      if (labels.some((l) => /𝄫|𝄪/.test(l))) fail(where, `double accidental in choices ${labels}`);
+      if (q.diagram?.brackets?.length && q.diagram.timeSig === '4/4'
+        && q.diagram.brackets[0].label === '2') fail(where, 'duplet shown in simple time');
       if (q.diagram?.notes?.some((n) => n.name && /𝄫|𝄪/.test(n.name))) fail(where, 'double accidental in diagram notes');
 
       // Echo target + reference must be on the visible keyboard C4–B5
@@ -94,6 +97,10 @@ for (let seed = 0; seed < 3000; seed++) {
         const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
         if (vb) {
           const h = Number(vb[2]);
+          for (const m of svg.matchAll(/class="bracket-label"/g)) {
+            const y = Number(/y="([\d.-]+)" class="bracket-label"/.exec(svg)?.[1]);
+            if (y < 10) fail(where, `bracket label clipped y=${y}`);
+          }
           for (const m of svg.matchAll(/cy="([\d.-]+)"/g)) {
             const y = Number(m[1]);
             if (y < 4 || y > h - 4) fail(where, `notehead clipped cy=${y} height=${h}`);

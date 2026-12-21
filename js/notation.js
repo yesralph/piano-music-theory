@@ -55,8 +55,8 @@ function ledgerLines(name, clef, bottomY, x) {
 const KEY_SIG_STEPS = {
   treble: { sharp: [8, 5, 9, 6, 3, 7, 4], flat: [4, 7, 3, 6, 2, 5, 1] },
   bass: { sharp: [6, 3, 7, 4, 8, 5, 2], flat: [2, 5, 1, 4, 0, 3, 6] },
-  alto: { sharp: [5, 2, 6, 3, 0, 4, 1], flat: [3, 6, 2, 5, 1, 4, 0] },
-  tenor: { sharp: [7, 4, 8, 5, 2, 6, 3], flat: [5, 8, 4, 7, 3, 6, 2] },
+  alto: { sharp: [7, 4, 8, 5, 2, 6, 3], flat: [3, 6, 2, 5, 1, 4, 0] },
+  tenor: { sharp: [2, 6, 3, 7, 4, 8, 5], flat: [5, 8, 4, 7, 3, 6, 2] },
 };
 function keySignatureSvg(count, clef, bottomY, x) {
   if (!count) return { svg: '', width: 0 };
@@ -71,7 +71,7 @@ function keySignatureSvg(count, clef, bottomY, x) {
   return { svg, width: accidentals.length * 13 + 6 };
 }
 
-function noteSvg(note, clef, bottomY, x, { beamed = false, keyAccidentals = {} } = {}) {
+function noteSvg(note, clef, bottomY, x, { beamed = false, keyAccidentals = {}, barAccidentals = {} } = {}) {
   if (note.rest) {
     return `<text x="${x}" y="${bottomY - LINE_GAP}" class="rest">${REST_GLYPH[note.rest] ?? '𝄽'}</text>`;
   }
@@ -90,13 +90,16 @@ function noteSvg(note, clef, bottomY, x, { beamed = false, keyAccidentals = {} }
   let svg = ledgerLines(note.name, clef, bottomY, x);
   // Print an accidental only when the key signature doesn't already supply
   // it; print a natural when the signature alters this letter.
-  const inKey = keyAccidentals[letter] ?? '';
+  const inKey = barAccidentals[letter] ?? keyAccidentals[letter] ?? '';
   const toPrint = accidental !== inKey ? (accidental || '♮') : '';
+  barAccidentals[letter] = accidental;
   if (toPrint) {
     svg += `<text x="${x - 20}" y="${y + 6}" class="accidental">${toPrint}</text>`;
   }
-  svg += `<ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.2" transform="rotate(-18 ${x} ${y})"
+  const rx = note.small ? 5 : 7.5; const ry = note.small ? 3.6 : 5.2;
+  svg += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-18 ${x} ${y})"
             class="notehead ${filled ? 'filled' : 'open'}"/>`;
+  if (note.small) svg += `<line x1="${x - 4}" y1="${y + 10}" x2="${x + 10}" y2="${y - 16}" class="stem"/>`;
   if (note.dur !== 'semibreve' && !note.chordTone && !beamed) {
     svg += `<line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemEndY}" class="stem"/>`;
     {
@@ -128,7 +131,12 @@ export function staffSvg(spec, { width = 560, originY = 46 } = {}) {
     const baseBottom = originY + 4 * LINE_GAP;
     let minY = originY - 12;
     let maxY = baseBottom + 14;
-    if (spec.brackets?.length) minY = Math.min(minY, originY - 48);
+    if (spec.brackets?.length) {
+      const bracketNotes = spec.brackets.flatMap((b) => notes.slice(b.from, b.to + 1)).filter((n) => n.name);
+      const topY = bracketNotes.length
+        ? Math.min(...bracketNotes.map((n) => noteY(n.name, clef, baseBottom))) : originY;
+      minY = Math.min(minY, Math.min(originY - 30, topY - 52) - 16);
+    }
     if (spec.mark) minY = Math.min(minY, originY - 36);
     if (spec.beams?.length) minY = Math.min(minY, originY - 24);
     for (const note of notes) {
@@ -201,17 +209,19 @@ export function staffSvg(spec, { width = 560, originY = 46 } = {}) {
 
   const keyAccidentals = Object.fromEntries(
     keySignatureAccidentals(spec.keySig ?? 0).map((a) => [a[0], a.slice(1)]));
+  const barAccidentals = {};
   notes.forEach((note, i) => {
-    svg += noteSvg(note, clef, bottomY, noteXs[i], { beamed: beamedIdx.has(i), keyAccidentals });
+    svg += noteSvg(note, clef, bottomY, noteXs[i], { beamed: beamedIdx.has(i), keyAccidentals, barAccidentals });
   });
 
   // Numbered brackets over note groups (tuplets, ornaments, intervals).
   for (const bracket of spec.brackets ?? []) {
     const x1 = noteXs[bracket.from] - 14;
     const x2 = noteXs[bracket.to] + 14;
-    const topNoteY = Math.min(...notes.slice(bracket.from, bracket.to + 1)
-      .filter((n) => n.name).map((n) => noteY(n.name, clef, bottomY)), originY);
-    const y = Math.min(originY - 30, topNoteY - 52);
+    const bracketNotes = notes.slice(bracket.from, bracket.to + 1).filter((n) => n.name);
+    const topNoteY = bracketNotes.length
+      ? Math.min(...bracketNotes.map((n) => noteY(n.name, clef, bottomY))) : originY;
+    const y = Math.max(20, Math.min(originY - 30, topNoteY - 52));
     svg += `<path d="M ${x1} ${y + 8} L ${x1} ${y} L ${x2} ${y} L ${x2} ${y + 8}" class="bracket"/>
             <text x="${(x1 + x2) / 2}" y="${y - 5}" class="bracket-label">${esc(bracket.label)}</text>`;
   }
