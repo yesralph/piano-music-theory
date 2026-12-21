@@ -188,7 +188,12 @@ h2 { margin: 0.2em 0 0.4em; }
 .notation .bracket { fill: none; stroke: var(--accent); stroke-width: 2.4; }
 .notation .bracket-label { fill: var(--accent); font-weight: 800; font-size: 17px; text-anchor: middle; font-style: italic; }
 .notation .clef { font-size: 52px; fill: #263238; }
-.notation .clef-bass { font-size: 40px; }
+/* Clef glyphs sit in a large em box; size them so the drawn symbol spans
+   the staff correctly (treble spiral wraps the G line, tail below staff,
+   top loop above it). Verified against a phone screenshot 2026-12-21. */
+.notation .clef-treble { font-size: 92px; }
+.notation .clef-bass { font-size: 64px; }
+.notation .clef-alto, .notation .clef-tenor { font-size: 72px; }
 .notation .accidental { font-size: 24px; text-anchor: middle; fill: #263238; }
 .notation .time-sig { font-size: 24px; font-weight: 800; text-anchor: middle; fill: #263238; }
 .notation .rest { font-size: 30px; text-anchor: middle; fill: #263238; }
