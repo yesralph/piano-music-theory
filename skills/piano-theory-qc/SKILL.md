@@ -65,6 +65,9 @@ standard of an independent music-expert review. No exceptions, including
 1. `node scripts/check-generators.mjs` — passes.
 2. `node scripts/qc-audit.mjs` — passes (72,000 generated questions,
    answers and notation geometry recomputed independently).
+3. `node scripts/qc-regression.mjs` — passes (golden notation snapshots,
+   v1 save compatibility, syllabus coverage matrix). Golden changes
+   require visual inspection before --update-golden.
 3. Play the affected district/mode at phone width; confirm sound.
 4. For notation changes, render/inspect the diagram visually
    (screenshot in the PR). Code-only verification is not enough —

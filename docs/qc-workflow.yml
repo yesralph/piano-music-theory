@@ -18,3 +18,4 @@ jobs:
           node-version: 20
       - run: node scripts/check-generators.mjs
       - run: node scripts/qc-audit.mjs
+      - run: node scripts/qc-regression.mjs
