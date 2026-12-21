@@ -7,7 +7,8 @@ jobs:
   qc:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Clone PR branch (checkout action cannot fetch app-created merge refs)
+        run: git clone --depth 1 --branch "${{ github.head_ref || github.ref_name }}" "https://github.com/${{ github.repository }}.git" .
       - uses: actions/setup-node@v4
         with:
           node-version: 20
