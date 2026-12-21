@@ -29,7 +29,7 @@ especially for notation that looks wrong.
 2. Run it locally: `python3 -m http.server 8000`, open
    `http://localhost:8000`. There is no build step.
 3. Make your change on a branch.
-4. Run the generator checks: `node scripts/check-generators.mjs`
+4. Run both QC checks (required): `node scripts/check-generators.mjs` and `node scripts/qc-audit.mjs`
 5. Open a pull request describing what changed and how you tested it
    (device/browser, and whether sound worked).
 
@@ -56,8 +56,27 @@ especially for notation that looks wrong.
 4. Syllabus guardrails: cadences are perfect/plagal/imperfect only;
    chord II is written with capital numerals; listening-note questions
    always give a reference note (relative pitch, never absolute).
-5. Run `node scripts/check-generators.mjs` — it must pass with zero
-   errors before you open the PR.
+5. Run `node scripts/check-generators.mjs` and `node scripts/qc-audit.mjs`
+   — both must pass with zero errors before you open the PR.
+
+### The QC standard (every PR, no exceptions)
+
+In Dec 2026 two independent music-expert reviewers audited this game and
+failed it: ambiguous suitable-chord questions, an ornament picture that
+never matched its name, filled minim noteheads, non-standard key-signature
+placement, double-stemmed beamed notes, hints that revealed the answer.
+Those bug classes are now encoded as automated invariants in
+`scripts/qc-audit.mjs`, which generates 72,000 questions and recomputes
+answers/notation geometry from first principles.
+
+Every PR is held to that standard:
+- both QC scripts pass (CI runs them on every PR once the owner enables
+  `docs/qc-workflow.yml` as `.github/workflows/qc.yml`),
+- the PR template checklist is completed, with phone-width screenshots
+  for notation/UI changes,
+- exactly one correct answer per question, Grade 5 syllabus only,
+- fixing a new bug class means adding its check to `qc-audit.mjs` in the
+  same PR, so the standard only ratchets up.
 
 ### Ground rules
 

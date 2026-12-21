@@ -1,0 +1,20 @@
+# Owner setup (one time): copy this file to .github/workflows/qc.yml
+# GitHub then runs the QC audit automatically on every pull request and
+# shows a red X when it fails. Pair it with branch protection
+# (Settings -> Branches -> require PR + require status check "qc")
+# so no PR can merge red.
+name: qc
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  qc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/check-generators.mjs
+      - run: node scripts/qc-audit.mjs
