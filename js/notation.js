@@ -109,8 +109,29 @@ function noteSvg(note, clef, bottomY, x, { beamed = false } = {}) {
  */
 export function staffSvg(spec, { width = 560, originY = 46 } = {}) {
   const clef = spec.clef ?? 'treble';
-  const bottomY = originY + 4 * LINE_GAP;
   const notes = spec.notes ?? [];
+  // Expand the viewport so EVERY note is visible: ledger lines, noteheads,
+  // stems, flags and accidentals above and below the staff must never clip.
+  {
+    const baseBottom = originY + 4 * LINE_GAP;
+    let minY = originY - 12;
+    let maxY = baseBottom + 14;
+    if (spec.brackets?.length) minY = Math.min(minY, originY - 48);
+    if (spec.mark) minY = Math.min(minY, originY - 36);
+    if (spec.beams?.length) minY = Math.min(minY, originY - 24);
+    for (const note of notes) {
+      if (note.missing) { minY = Math.min(minY, originY - 34); continue; }
+      if (note.rest || !note.name) continue;
+      const y = noteY(note.name, clef, baseBottom);
+      const stemUp = y >= baseBottom - 2 * LINE_GAP;
+      const stemEnd = note.dur === 'semibreve' ? y : (stemUp ? y - 34 : y + 34);
+      minY = Math.min(minY, y - 12, stemEnd - 16);
+      maxY = Math.max(maxY, y + 12, stemEnd + 16);
+    }
+    if (minY < 4) originY += 4 - minY;
+    var requiredHeight = (maxY - (baseBottom - 4 * LINE_GAP)) + originY + 8;
+  }
+  const bottomY = originY + 4 * LINE_GAP;
   let x = 16;
   let svg = '';
 
@@ -168,7 +189,7 @@ export function staffSvg(spec, { width = 560, originY = 46 } = {}) {
   if (spec.mark) {
     svg += `<text x="${noteXs[0] ?? x}" y="${originY - 22}" class="mark-label">${esc(spec.mark)}</text>`;
   }
-  return { svg, width, height: bottomY + 30, noteXs };
+  return { svg, width, height: Math.max(bottomY + 30, requiredHeight), noteXs };
 }
 
 function grandStaffSvg(spec) {
@@ -176,20 +197,22 @@ function grandStaffSvg(spec) {
   const treble = staffSvg(
     { clef: 'treble', keySig: spec.keySig, notes: spec.treble ?? [], mark: spec.mark },
     { width, originY: 52 });
+  const bassOriginY = Math.max(150, treble.height + 34);
   const bass = staffSvg(
     { clef: 'bass', keySig: spec.keySig, notes: spec.bass ?? [] },
-    { width, originY: 150 });
+    { width, originY: bassOriginY });
+  const totalHeight = bass.height + 10;
   let svg = treble.svg + bass.svg;
   svg += `<path d="M 14 52 q -12 49 0 98 q -12 49 0 42" class="brace" transform="translate(0,-6)"/>
-          <line x1="14" y1="52" x2="14" y2="194" class="barline"/>`;
+          <line x1="14" y1="52" x2="14" y2="${bassOriginY + 44}" class="barline"/>`;
   if (spec.tempo) svg += `<text x="20" y="30" class="tempo">${esc(spec.tempo)}</text>`;
-  if (spec.dynamics) svg += `<text x="60" y="132" class="dynamics">${esc(spec.dynamics)}</text>`;
+  if (spec.dynamics) svg += `<text x="60" y="${bassOriginY - 18}" class="dynamics">${esc(spec.dynamics)}</text>`;
   if (spec.bars) {
     for (let b = 1; b <= spec.bars; b++) {
       svg += `<text x="${40 + b * 120}" y="44" class="bar-number">${b}</text>`;
     }
   }
-  return `<svg viewBox="0 0 ${width} 230" class="notation" role="img" aria-label="Piano grand staff">${svg}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${totalHeight}" class="notation" role="img" aria-label="Piano grand staff">${svg}</svg>`;
 }
 
 function circleOfFifthsSvg() {
