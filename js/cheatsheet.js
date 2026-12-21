@@ -138,6 +138,13 @@ export const CHEAT_SHEET = [
 <tr><td>Sharps</td><td>F♯ C♯ G♯ D♯ A♯ E♯ B♯</td><td>last sharp = leading note</td></tr>
 <tr><td>Flats</td><td>B♭ E♭ A♭ D♭ G♭ C♭ F♭</td><td>last flat = 4th degree; tonic a 4th below</td></tr>
 </tbody></table>
+<h3>Worked example: name the key</h3>
+<table class="cheat-table"><thead><tr><th>Step</th><th>Do this</th><th>Example: 3 sharps</th></tr></thead><tbody>
+<tr><td>1</td><td>Count the sharps/flats</td><td>F♯ C♯ G♯ = 3 sharps</td></tr>
+<tr><td>2</td><td>Sharps: tonic is a semitone above the last sharp</td><td>above G♯ is A → A major</td></tr>
+<tr><td>2 (flats)</td><td>Flats: tonic is the second-to-last flat</td><td>B♭ E♭ A♭ → E♭ major</td></tr>
+<tr><td>3</td><td>Relative minor: down a minor 3rd, same signature</td><td>A major → F♯ minor</td></tr>
+</tbody></table>
 <h3>Major keys (to 6 ♯/♭)</h3>
 <table class="cheat-table"><thead><tr><th>Sharps</th><th>Key</th><th>Flats</th><th>Key</th></tr></thead><tbody>
 <tr><td>0</td><td>C</td><td>1</td><td>F</td></tr>
@@ -170,6 +177,12 @@ export const CHEAT_SHEET = [
     id: 'intervals',
     title: '5 · Intervals',
     body: `
+<h3>Worked example: D♭ up to A</h3>
+<table class="cheat-table"><thead><tr><th>Step</th><th>Do this</th><th>D♭ → A</th></tr></thead><tbody>
+<tr><td>1</td><td>Count letter names inclusive → number</td><td>D-E-F-G-A = 5th</td></tr>
+<tr><td>2</td><td>Count semitones on the piano</td><td>D♭→A = 8 semitones</td></tr>
+<tr><td>3</td><td>Compare: perfect 5th = 7, so 8 is one more</td><td>augmented 5th</td></tr>
+</tbody></table>
 <h3>Interval rules</h3>
 <table class="cheat-table"><thead><tr><th>Step</th><th>Rule</th><th>Example</th></tr></thead><tbody>
 <tr><td>Number</td><td>count letter names inclusive</td><td>C→G = 5th</td></tr>
