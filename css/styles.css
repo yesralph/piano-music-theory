@@ -333,3 +333,5 @@ h2 { margin: 0.2em 0 0.4em; }
 .cheat-table th { background: #f7f0d2; }
 .cheat-highlight td { background: #fff3d6; font-weight: 800; }
 .cheat-body h3 { margin: 14px 0 6px; }
+.notation .clef-label { font-size: 13px; font-weight: 700; fill: #78909c; }
+.notation .dot { fill: #263238; }

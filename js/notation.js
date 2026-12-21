@@ -24,7 +24,7 @@ const CLEF_BOTTOM = {              // diatonic index of the bottom staff line
   tenor: diatonicIndex('D3'),
 };
 const CLEF_GLYPH = { treble: '𝄞', bass: '𝄢', alto: '𝄡', tenor: '𝄡' };
-const FILLED = { crotchet: true, quaver: true, semiquaver: true };
+const FILLED = { semibreve: false, minim: false, crotchet: true, quaver: true, semiquaver: true };
 const FLAGS = { quaver: 1, semiquaver: 2 };
 const REST_GLYPH = { semibreve: '𝄻', minim: '𝄼', crotchet: '𝄽', quaver: '𝄾', semiquaver: '𝄿' };
 
@@ -50,48 +50,56 @@ function ledgerLines(name, clef, bottomY, x) {
   return out;
 }
 
+// Standard key-signature placement: staff step (0 = bottom line) for each
+// sharp/flat in order, per clef — the pattern players learn to recognise.
+const KEY_SIG_STEPS = {
+  treble: { sharp: [8, 5, 9, 6, 3, 7, 4], flat: [4, 7, 3, 6, 2, 5, 1] },
+  bass: { sharp: [6, 3, 7, 4, 8, 5, 2], flat: [2, 5, 1, 4, 0, 3, 6] },
+  alto: { sharp: [5, 2, 6, 3, 0, 4, 1], flat: [3, 6, 2, 5, 1, 4, 0] },
+  tenor: { sharp: [7, 4, 8, 5, 2, 6, 3], flat: [5, 8, 4, 7, 3, 6, 2] },
+};
 function keySignatureSvg(count, clef, bottomY, x) {
   if (!count) return { svg: '', width: 0 };
   const accidentals = keySignatureAccidentals(count);
-  // Place each accidental on its letter's staff position (nearest octave
-  // that sits inside the staff) — order and placement both matter.
+  const steps = KEY_SIG_STEPS[clef][count > 0 ? 'sharp' : 'flat'];
   let svg = '';
   accidentals.forEach((acc, i) => {
-    const letter = acc[0];
-    let best = null;
-    for (let octave = 2; octave <= 6; octave++) {
-      const y = noteY(`${letter}${octave}`, clef, bottomY);
-      if (y <= bottomY && y >= bottomY - 4 * LINE_GAP) { best = y; break; }
-    }
+    const y = bottomY - steps[i] * (LINE_GAP / 2);
     const symbol = acc.includes('♯') ? '♯' : '♭';
-    svg += `<text x="${x + i * 13}" y="${(best ?? bottomY) + 6}" class="accidental">${symbol}</text>`;
+    svg += `<text x="${x + i * 13}" y="${y + 6}" class="accidental">${symbol}</text>`;
   });
   return { svg, width: accidentals.length * 13 + 6 };
 }
 
-function noteSvg(note, clef, bottomY, x, { beamed = false } = {}) {
+function noteSvg(note, clef, bottomY, x, { beamed = false, keyAccidentals = {} } = {}) {
   if (note.rest) {
     return `<text x="${x}" y="${bottomY - LINE_GAP}" class="rest">${REST_GLYPH[note.rest] ?? '𝄽'}</text>`;
   }
   if (note.missing) {
-    return `<text x="${x}" y="${bottomY - 4 * LINE_GAP - 14}" class="missing-arrow">↓</text>
-            <text x="${x}" y="${bottomY - LINE_GAP}" class="missing-x">${esc(note.label ?? 'X')}</text>`;
+    const y = note.name ? noteY(note.name, clef, bottomY) : bottomY - LINE_GAP;
+    const ledger = note.name ? ledgerLines(note.name, clef, bottomY, x) : '';
+    return `${ledger}<text x="${x}" y="${y - 16}" class="missing-arrow">↓</text>
+            <text x="${x}" y="${y + 7}" class="missing-x">${esc(note.label ?? 'X')}</text>`;
   }
-  const { accidental } = parseNote(note.name);
+  const { letter, accidental } = parseNote(note.name);
   const y = noteY(note.name, clef, bottomY);
   const filled = FILLED[note.dur] ?? true;
-  const stemUp = y >= bottomY - 2 * LINE_GAP;
+  const stemUp = y > bottomY - 2 * LINE_GAP;
   const stemX = stemUp ? x + 7 : x - 7;
-  const stemEndY = stemUp ? y - 34 : y + 34;
+  const stemEndY = stemUp ? y - 38 : y + 38;
   let svg = ledgerLines(note.name, clef, bottomY, x);
-  if (accidental) {
-    svg += `<text x="${x - 20}" y="${y + 6}" class="accidental">${accidental}</text>`;
+  // Print an accidental only when the key signature doesn't already supply
+  // it; print a natural when the signature alters this letter.
+  const inKey = keyAccidentals[letter] ?? '';
+  const toPrint = accidental !== inKey ? (accidental || '♮') : '';
+  if (toPrint) {
+    svg += `<text x="${x - 20}" y="${y + 6}" class="accidental">${toPrint}</text>`;
   }
   svg += `<ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.2" transform="rotate(-18 ${x} ${y})"
             class="notehead ${filled ? 'filled' : 'open'}"/>`;
-  if (note.dur !== 'semibreve') {
+  if (note.dur !== 'semibreve' && !note.chordTone && !beamed) {
     svg += `<line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemEndY}" class="stem"/>`;
-    if (!beamed) {
+    {
       for (let f = 0; f < (FLAGS[note.dur] ?? 0); f++) {
         const fy = stemUp ? stemEndY + f * 9 : stemEndY - f * 9;
         const dir = stemUp ? 1 : -1;
@@ -99,7 +107,11 @@ function noteSvg(note, clef, bottomY, x, { beamed = false } = {}) {
       }
     }
   }
-  if (note.dotted) svg += `<circle cx="${x + 15}" cy="${y - 3}" r="2.2" class="dot"/>`;
+  if (note.dotted) {
+    const step = Math.round((bottomY - y) / (LINE_GAP / 2));
+    const dotY = step % 2 === 0 ? y - LINE_GAP / 2 : y; // dot sits in a space
+    svg += `<circle cx="${x + 15}" cy="${dotY}" r="2.2" class="dot"/>`;
+  }
   return svg;
 }
 
@@ -139,7 +151,13 @@ export function staffSvg(spec, { width = 560, originY = 46 } = {}) {
     const y = originY + i * LINE_GAP;
     svg += `<line x1="8" y1="${y}" x2="${width - 8}" y2="${y}" class="staff-line"/>`;
   }
-  svg += `<text x="${x}" y="${bottomY + 6}" class="clef clef-${clef}">${CLEF_GLYPH[clef]}</text>`;
+  // C clefs: shift the glyph so its notch points at middle C —
+  // middle line in alto, 4th line in tenor — and label it for learners.
+  const clefDy = clef === 'alto' ? -11 : clef === 'tenor' ? -22 : 0;
+  svg += `<text x="${x}" y="${bottomY + 6 + clefDy}" class="clef clef-${clef}">${CLEF_GLYPH[clef]}</text>`;
+  if (clef === 'alto' || clef === 'tenor') {
+    svg += `<text x="${x + 2}" y="${originY - 8}" class="clef-label">${clef} clef</text>`;
+  }
   x += clef === 'treble' ? 34 : 30;
 
   const ks = keySignatureSvg(spec.keySig ?? 0, clef, bottomY, x);
@@ -153,8 +171,9 @@ export function staffSvg(spec, { width = 560, originY = 46 } = {}) {
   }
 
   const available = width - x - 24;
-  const spacing = notes.length ? Math.min(64, available / notes.length) : 64;
-  const noteXs = notes.map((_, i) => x + spacing * (i + 0.5));
+  const slots = notes.length ? Math.max(...notes.map((n, i) => (n.at ?? i))) + 1 : 1;
+  const spacing = Math.min(64, available / Math.max(slots, 1));
+  const noteXs = notes.map((n, i) => x + spacing * ((n.at ?? i) + 0.5));
 
   // Beams: groups of note indices joined by a beam at stem ends.
   const beamedIdx = new Set();
@@ -164,25 +183,35 @@ export function staffSvg(spec, { width = 560, originY = 46 } = {}) {
       const group = noteXs.slice(start, start + groupSize);
       group.forEach((_, i) => beamedIdx.add(start + i));
       if (group.length > 1) {
-        const beamY = originY - 16;
-        svg += `<rect x="${group[0] + 6}" y="${beamY}" width="${group[group.length - 1] - group[0] + 2}" height="5" class="beam"/>`;
-        group.forEach((gx) => {
-          svg += `<line x1="${gx + 7}" y1="${beamY}" x2="${gx + 7}" y2="${noteY(notes[noteXs.indexOf(gx)].name ?? 'E5', clef, bottomY)}" class="stem"/>`;
+        const groupNotes = notes.slice(start, start + groupSize);
+        const avgY = groupNotes.reduce((s, n) => s + noteY(n.name ?? 'E5', clef, bottomY), 0) / groupNotes.length;
+        const stemUp = avgY > bottomY - 2 * LINE_GAP;
+        const stemXs = group.map((gx) => stemUp ? gx + 7 : gx - 7);
+        const beamY = stemUp
+          ? Math.min(...groupNotes.map((n) => noteY(n.name ?? 'E5', clef, bottomY))) - 38
+          : Math.max(...groupNotes.map((n) => noteY(n.name ?? 'E5', clef, bottomY))) + 38;
+        svg += `<rect x="${Math.min(...stemXs)}" y="${stemUp ? beamY : beamY - 5}" width="${Math.max(...stemXs) - Math.min(...stemXs) + 2}" height="5" class="beam"/>`;
+        group.forEach((gx, gi) => {
+          svg += `<line x1="${stemXs[gi]}" y1="${beamY}" x2="${stemXs[gi]}" y2="${noteY(groupNotes[gi].name ?? 'E5', clef, bottomY)}" class="stem"/>`;
         });
       }
       start += groupSize;
     }
   }
 
+  const keyAccidentals = Object.fromEntries(
+    keySignatureAccidentals(spec.keySig ?? 0).map((a) => [a[0], a.slice(1)]));
   notes.forEach((note, i) => {
-    svg += noteSvg(note, clef, bottomY, noteXs[i], { beamed: beamedIdx.has(i) });
+    svg += noteSvg(note, clef, bottomY, noteXs[i], { beamed: beamedIdx.has(i), keyAccidentals });
   });
 
   // Numbered brackets over note groups (tuplets, ornaments, intervals).
   for (const bracket of spec.brackets ?? []) {
     const x1 = noteXs[bracket.from] - 14;
     const x2 = noteXs[bracket.to] + 14;
-    const y = originY - 30;
+    const topNoteY = Math.min(...notes.slice(bracket.from, bracket.to + 1)
+      .filter((n) => n.name).map((n) => noteY(n.name, clef, bottomY)), originY);
+    const y = Math.min(originY - 30, topNoteY - 52);
     svg += `<path d="M ${x1} ${y + 8} L ${x1} ${y} L ${x2} ${y} L ${x2} ${y + 8}" class="bracket"/>
             <text x="${(x1 + x2) / 2}" y="${y - 5}" class="bracket-label">${esc(bracket.label)}</text>`;
   }
@@ -195,11 +224,11 @@ export function staffSvg(spec, { width = 560, originY = 46 } = {}) {
 function grandStaffSvg(spec) {
   const width = 560;
   const treble = staffSvg(
-    { clef: 'treble', keySig: spec.keySig, notes: spec.treble ?? [], mark: spec.mark },
+    { clef: 'treble', keySig: spec.keySig, timeSig: spec.timeSig, notes: spec.treble ?? [], mark: spec.mark },
     { width, originY: 52 });
   const bassOriginY = Math.max(150, treble.height + 34);
   const bass = staffSvg(
-    { clef: 'bass', keySig: spec.keySig, notes: spec.bass ?? [] },
+    { clef: 'bass', keySig: spec.keySig, timeSig: spec.timeSig, notes: spec.bass ?? [] },
     { width, originY: bassOriginY });
   const totalHeight = bass.height + 10;
   let svg = treble.svg + bass.svg;
@@ -207,10 +236,18 @@ function grandStaffSvg(spec) {
           <line x1="14" y1="52" x2="14" y2="${bassOriginY + 44}" class="barline"/>`;
   if (spec.tempo) svg += `<text x="20" y="30" class="tempo">${esc(spec.tempo)}</text>`;
   if (spec.dynamics) svg += `<text x="60" y="${bassOriginY - 18}" class="dynamics">${esc(spec.dynamics)}</text>`;
-  if (spec.bars) {
-    for (let b = 1; b <= spec.bars; b++) {
-      svg += `<text x="${40 + b * 120}" y="44" class="bar-number">${b}</text>`;
+  if (spec.bars && spec.barEvery) {
+    const xs = treble.noteXs;
+    for (let b = 0; b < spec.bars; b++) {
+      const firstIdx = (spec.treble ?? []).findIndex((n, i) => (n.at ?? i) >= b * spec.barEvery);
+      if (firstIdx >= 0) svg += `<text x="${xs[firstIdx] - 26}" y="44" class="bar-number">${b + 1}</text>`;
+      if (b > 0 && firstIdx > 0) {
+        const bx = (xs[firstIdx - 1] + xs[firstIdx]) / 2;
+        svg += `<line x1="${bx}" y1="52" x2="${bx}" y2="${bassOriginY + 44}" class="barline"/>`;
+      }
     }
+    svg += `<line x1="${width - 14}" y1="52" x2="${width - 14}" y2="${bassOriginY + 44}" class="barline"/>
+            <line x1="${width - 8}" y1="52" x2="${width - 8}" y2="${bassOriginY + 44}" class="barline"/>`;
   }
   return `<svg viewBox="0 0 ${width} ${totalHeight}" class="notation" role="img" aria-label="Piano grand staff">${svg}</svg>`;
 }

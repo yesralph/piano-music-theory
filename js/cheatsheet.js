@@ -51,7 +51,7 @@ export const CHEAT_SHEET = [
         </tbody>
       </table>
       <p><strong>Tips:</strong> ♭ = flat (down 1 half-step), ♯ = sharp (up 1),
-      natural = white key. The tritone at 6 half-steps splits the octave
+      natural cancels a sharp/flat from the key signature or earlier in the bar. The tritone at 6 half-steps splits the octave
       exactly in half.</p>`,
   },
   {

@@ -700,7 +700,18 @@ function showQuestion(q, { retry }) {
   }
   controls.querySelector('#hint')?.addEventListener('click', () => {
     const slot = app.querySelector('#hint-slot');
-    slot.innerHTML = `<p class="hint"><em>Smart tip:</em> ${esc(q.explanation)}</p>`;
+    const HINTS = {
+      'Rhythm & time': 'Count the beat units and look at how notes are beamed/grouped.',
+      'Clefs & pitch': 'Find a note you know in this clef (middle C in alto/tenor), then count lines and spaces.',
+      'Transposition': 'Work out what the instrument sounds compared with what is written, then move the note by that interval.',
+      'Keys & scales': 'Use the order of sharps/flats and the scale pattern T–T–S–T–T–T–S.',
+      'Intervals': 'Count letter names for the number, then semitones (use your cheat sheet table) for the quality.',
+      'Chords & cadences': 'Build I, II, IV and V from scale degrees 1-3-5, 2-4-6, 4-6-1, 5-7-2; read the bass note for inversions.',
+      'Terms, ornaments & instruments': 'Think of the Italian/German root of the word, or what the ornament notes do around the main note.',
+      'Music in context': 'Check tempo, key, time signature and dynamics first, then scan bar by bar.',
+    };
+    const hint = HINTS[q.topic] ?? 'Sing or count it slowly from the reference note; check the cheat sheet table for this district.';
+    slot.innerHTML = `<p class="hint"><em>Smart tip:</em> ${esc(hint)}</p>`;
     slot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 

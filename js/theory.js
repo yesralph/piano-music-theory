@@ -218,9 +218,9 @@ function ch1Text(rng, diff) {
     ]);
     return mcq(rng, {
       ...base,
-      stem: `Complete the sentence by adding a number. “In ${sig} there are ___ ${unitName} beats in a bar.”`,
+      stem: `Complete the sentence by adding a number. “In ${sig} there are ___ ${unitName} notes in a bar.”`,
       diagram: { type: 'staff', clef: 'treble', timeSig: sig, notes: [] },
-      explanation: `The top number counts the beats; the bottom number names the beat: 2 = minim, 4 = crotchet, 8 = quaver.`,
+      explanation: `The top number counts how many ${unitName} notes fill the bar; the bottom number names the note value: 2 = minim, 4 = crotchet, 8 = quaver. (In compound time like 6/8 those quavers group into 2 dotted-crotchet beats.)`,
     }, String(answer), [answer - 1, answer + 1, answer + 2].map(String));
   }
   if (variant === 'grouping') {
@@ -290,7 +290,7 @@ function ch2Text(rng) {
       stem: `The note shown is rewritten one octave higher. Tick (✓) one box to name the new note.`,
       diagram: { type: 'staff', clef: 'treble', notes: [{ name: note, dur: 'minim' }] },
       explanation: 'An octave keeps the same letter name and moves the number up by one.',
-    }, answer, [transposeNote(note, 7, 11), transposeNote(note, 6, 12), note]);
+    }, answer, [transposeNote(note, 7, 10), transposeNote(note, 8, 14), note]);
   }
   const [note, answer] = pick(rng, [
     ['F♯4', 'G♭4'], ['D♯4', 'E♭4'], ['A♯3', 'B♭3'], ['C♯4', 'D♭4'], ['G♯4', 'A♭4'],
@@ -322,7 +322,7 @@ function ch3Text(rng) {
     stem: `A ${instrument} plays a written ${written}. The piano must match its concert pitch. Tick (✓) one box to name the note the piano plays.`,
     diagram: { type: 'staff', clef: 'treble', notes: [{ name: written, dur: 'minim' }] },
     explanation: `A ${instrument} ${rule}, so written ${written} sounds as ${concert}.`,
-  }, concert, [written, transposeNote(written, -steps, -semis), transposeNote(concert, 1, 2)]);
+  }, concert, [written, transposeNote(written, -steps, -semis), transposeNote(concert, 1, 2), transposeNote(concert, -1, -2), transposeNote(written, 7, 12)]);
 }
 
 function ch4Text(rng) {
@@ -336,7 +336,9 @@ function ch4Text(rng) {
       diagram: { type: 'staff', clef: 'treble', keySig: count, notes: [] },
       explanation: count > 0
         ? 'For sharps, the last sharp is the leading note — a semitone below the tonic.'
-        : 'For flats, the second-to-last flat names the major key.',
+        : count === -1
+          ? 'One flat (B♭) is F major — the exception to the flats rule.'
+          : 'For flats, the second-to-last flat names the major key.',
     }, `${tonic} major`,
     shuffle(rng, MAJOR_KEYS.filter(([t]) => t !== tonic)).slice(0, 3).map(([t]) => `${t} major`));
   }
@@ -369,15 +371,17 @@ function ch4Text(rng) {
     const scale = majorScale(tonic);
     const missing = randInt(rng, 1, 6);
     const notes = scale.map((n, i) => i === missing
-      ? { missing: true, label: 'X', dur: 'crotchet' }
+      ? { missing: true, label: 'X', name: n, dur: 'crotchet' }
       : { name: n, dur: 'crotchet' });
+    const keyAcc = Object.fromEntries(keySignatureAccidentals(count).map((a) => [a[0], a.slice(1)]));
+    const spelled = (letter) => `${letter}${keyAcc[letter] ?? ''}`;
     return mcq(rng, {
       ...base,
-      stem: `Add one note at X (↓) to complete the scale of ${tonic} major. Use accidentals if necessary. Tick (✓) one box.`,
+      stem: `Add one note at X to complete the scale of ${tonic} major. Tick (✓) one box to name the missing note.`,
       diagram: { type: 'staff', clef: 'treble', keySig: count, notes },
       explanation: `The ${tonic} major scale is ${scale.map((n) => n.replace(/\d/, '')).join(' – ')}.`,
     }, scale[missing].replace(/\d/, ''),
-    shuffle(rng, LETTERS.filter((l) => l !== scale[missing][0])).slice(0, 3));
+    shuffle(rng, LETTERS.filter((l) => l !== scale[missing][0])).slice(0, 3).map(spelled));
   }
   return mcq(rng, {
     ...base,
@@ -404,7 +408,10 @@ function ch5Text(rng, diff) {
     shuffle(rng, INTERVALS.filter((i) => i !== interval)).slice(0, 3).map((i) => `compound ${intervalLabel(i)}`));
   }
   if (variant === 'bracket') {
-    const melody = [lower, upper, transposeNote(upper, -2, -4), transposeNote(lower, 4, 7)];
+    let filler = transposeNote(upper, -2, -4);
+    if (/𝄫|𝄪/.test(filler)) filler = transposeNote(lower, 2, 4);
+    if (/𝄫|𝄪/.test(filler)) filler = lower;
+    const melody = [lower, upper, filler, transposeNote(lower, 4, 7)];
     return mcq(rng, {
       ...base,
       stem: 'Study this melody. Tick (✓) one box to name the interval marked by bracket 1.',
@@ -438,12 +445,12 @@ function ch6Text(rng) {
       ...base,
       stem: `The last two chords of a phrase in ${tonic} major are ${ROMAN[from]} – ${ROMAN[to]}. Tick (✓) one box to name the cadence.`,
       diagram: {
-        type: 'grandStaff',
-        treble: chordInKey(tonic, to).map((n) => ({ name: n, dur: 'minim' })),
-        bass: [{ name: chordInKey(tonic, from, 2)[0], dur: 'minim' }, { name: chordInKey(tonic, to, 2)[0], dur: 'minim' }],
+        type: 'grandStaff', keySig: MAJOR_KEYS.find(([t]) => t === tonic)[1],
+        treble: [from, to].flatMap((d, ci) => chordInKey(tonic, d).map((n, i) => ({ name: n, dur: 'minim', at: ci, chordTone: i > 0 }))),
+        bass: [from, to].map((d, ci) => ({ name: chordInKey(tonic, d, 2)[0], dur: 'minim', at: ci })),
       },
-      explanation: 'Perfect V–I, plagal IV–I, imperfect ends on V. (Interrupted is Grade 6!)',
-    }, name, ['perfect', 'plagal', 'imperfect'].filter((n) => n !== name).concat('interrupted'));
+      explanation: 'Perfect V–I, plagal IV–I, imperfect ends on V.',
+    }, name, ['perfect', 'plagal', 'imperfect'].filter((n) => n !== name));
   }
   if (variant === 'inversion' || variant === 'markedChord') {
     const degree = pick(rng, [1, 2, 4, 5]);
@@ -455,9 +462,9 @@ function ch6Text(rng) {
       ...base,
       stem: `Study the marked chord A in ${tonic} major (left hand plays ${bassNote}). Tick (✓) one box to name it, with its inversion letter.`,
       diagram: {
-        type: 'grandStaff',
-        treble: chord.map((n) => ({ name: n, dur: 'minim' })),
-        bass: [{ name: bassNote, dur: 'minim' }],
+        type: 'grandStaff', keySig: MAJOR_KEYS.find(([t]) => t === tonic)[1],
+        treble: chord.map((n, i) => ({ name: n, dur: 'minim', at: 0, chordTone: i > 0 })),
+        bass: [{ name: bassNote, dur: 'minim', at: 0 }],
         mark: 'A',
       },
       explanation: 'a = root position, b = first inversion (3rd in the bass), c = second inversion (5th in the bass). II stays capital even in minor keys.',
@@ -465,27 +472,35 @@ function ch6Text(rng) {
     shuffle(rng, [1, 2, 4, 5].flatMap((d) => ['a', 'b', 'c'].map((l) => `${ROMAN[d]}${l}`))
       .filter((x) => x !== answer)).slice(0, 3));
   }
-  const degree = pick(rng, [1, 2, 4, 5]);
+  // Two melody notes whose only common chord (of I/II/IV/V) is the answer,
+  // so exactly one choice fits.
+  const scaleNotes = majorScale(tonic);
+  const chordLetters = [1, 2, 4, 5].map((d) => new Set(chordInKey(tonic, d).map((n) => n.replace(/\d/, ''))));
+  let degree; let melodyNotes;
+  outer: for (const d of shuffle(rng, [1, 2, 4, 5])) {
+    const notes = chordInKey(tonic, d);
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+      const pair = [notes[i], notes[j]].map((n) => n.replace(/\d/, ''));
+      const fits = [1, 2, 4, 5].filter((dd) => pair.every((p) => chordLetters[[1, 2, 4, 5].indexOf(dd)].has(p)));
+      if (fits.length === 1 && fits[0] === d) { degree = d; melodyNotes = [notes[i], notes[j]]; break outer; }
+    }
+  }
   const chord = chordInKey(tonic, degree);
-  const melodyNote = pick(rng, chord);
   return mcq(rng, {
     ...base,
-    stem: `A melody in ${tonic} major has ${melodyNote} in the bracketed bar. Which chord (I, II, IV or V) fits underneath? Tick (✓) one box.`,
+    stem: `A melody in ${tonic} major has ${melodyNotes.join(' and ')} in the bracketed bar. Which chord (I, II, IV or V) fits underneath both notes? Tick (✓) one box.`,
     diagram: {
       type: 'staff', clef: 'treble', keySig: MAJOR_KEYS.find(([t]) => t === tonic)[1],
-      notes: [{ name: melodyNote, dur: 'minim' }],
-      brackets: [{ from: 0, to: 0, label: '1' }],
+      notes: melodyNotes.map((n) => ({ name: n, dur: 'minim' })),
+      brackets: [{ from: 0, to: 1, label: '1' }],
     },
-    explanation: `${melodyNote.replace(/\d/, '')} is a note of chord ${ROMAN[degree]} in ${tonic} major (${chord.map((n) => n.replace(/\d/, '')).join('–')}).`,
+    explanation: `Both ${melodyNotes.map((n) => n.replace(/\d/, '')).join(' and ')} are notes of chord ${ROMAN[degree]} in ${tonic} major (${chord.map((n) => n.replace(/\d/, '')).join('–')}), and no other of I, II, IV, V contains both.`,
   }, ROMAN[degree], ['I', 'II', 'IV', 'V'].filter((r) => r !== ROMAN[degree]));
 }
 
 const TERMS = [
-  ['a niente', 'to nothing — fade the sound away completely'],
   ['morendo', 'dying away'],
-  ['perdendosi', 'losing itself — fading away'],
   ['rinforzando', 'reinforcing — a sudden accent'],
-  ['smorzando', 'extinguishing — dying away'],
   ['sotto voce', 'in an undertone — hushed'],
   ['largamente', 'broadly'],
   ['cantando', 'singing'],
@@ -521,11 +536,11 @@ const INSTRUMENTS = [
   ['cor anglais', 'double-reed woodwind in F'],
   ['xylophone', 'percussion with wooden bars; definite pitch'],
   ['glockenspiel', 'percussion with metal bars; definite pitch'],
-  ['tambourine', 'percussion; indefinite pitch'],
-  ['triangle', 'percussion; indefinite pitch'],
+  ['tambourine', 'percussion with jingles; indefinite pitch'],
+  ['triangle', 'percussion: a struck metal bar; indefinite pitch'],
   ['celesta', 'keyboard instrument with a bell-like sound'],
   ['tubular bells', 'percussion; definite pitch'],
-  ['castanets', 'percussion; indefinite pitch'],
+  ['castanets', 'percussion: wooden clappers; indefinite pitch'],
 ];
 const VOICES = [
   ['soprano', 'highest female voice'], ['mezzo-soprano', 'female voice between soprano and alto'],
@@ -539,11 +554,22 @@ function ch7Text(rng) {
   const table = { term: TERMS, ornament: ORNAMENTS, instrument: INSTRUMENTS, voice: VOICES }[variant];
   if (table) {
     const [name, meaning] = pick(rng, table);
+    const ORNAMENT_NOTES = {
+      'trill': ['E5', 'F5', 'E5', 'F5', 'E5', 'F5', 'E5'],
+      'upper mordent': ['E5', 'F5', 'E5'],
+      'lower mordent': ['E5', 'D5', 'E5'],
+      'turn': ['F5', 'E5', 'D5', 'E5'],
+      'acciaccatura': ['D5', 'E5'],
+      'appoggiatura': ['F5', 'E5'],
+    };
     const diagram = variant === 'ornament'
       ? {
           type: 'staff', clef: 'treble',
-          notes: ['E5', 'F5', 'E5', 'D5', 'E5'].map((n) => ({ name: n, dur: 'semiquaver' })),
-          brackets: [{ from: 0, to: 4, label: '1' }],
+          notes: ORNAMENT_NOTES[name].map((n, i) => ({
+            name: n,
+            dur: name === 'appoggiatura' ? (i === 0 ? 'crotchet' : 'crotchet') : 'semiquaver',
+          })),
+          brackets: [{ from: 0, to: ORNAMENT_NOTES[name].length - 1, label: '1' }],
         }
       : null;
     return mcq(rng, {
@@ -571,9 +597,10 @@ function ch8Text(rng) {
   const variant = pick(rng, ['trueFalse', 'countDegree', 'compareBars']);
   const base = { chapter: 8, topic: 'Music in context', kind: 'text' };
   const diagram = {
-    type: 'grandStaff', keySig: MAJOR_KEYS.find(([t]) => t === tonic)[1],
-    treble: melody, bass: [{ name: chordInKey(tonic, 1, 2)[0], dur: 'semibreve' }],
-    tempo: 'Allegretto', dynamics: 'mf', bars: 2,
+    type: 'grandStaff', keySig: MAJOR_KEYS.find(([t]) => t === tonic)[1], timeSig: '3/4',
+    treble: melody.map((n, i) => ({ ...n, at: i })),
+    bass: [0, 3].map((at) => ({ name: chordInKey(tonic, 1, 2)[0], dur: 'minim', dotted: true, at })),
+    tempo: 'Allegretto', dynamics: 'mf', bars: 2, barEvery: 3,
   };
   if (variant === 'countDegree') {
     const degreeNote = scale[0];
@@ -617,7 +644,7 @@ function listeningNote(rng, chapter, diff) {
   const base = { chapter, topic: 'Listening · notes', kind: 'note' };
 
   if (variant === 'interval' || variant === 'echo') {
-    const reference = pick(rng, ['C4', 'D4', 'E4', 'F4', 'G3', 'A3']);
+    const reference = pick(rng, ['C4', 'D4', 'E4', 'F4', 'G4']);
     const interval = pick(rng, INTERVALS.filter(([n]) => n <= (diff >= 3 ? 8 : 6)));
     const target = transposeNote(reference, interval[0] - 1, interval[2]);
     if (variant === 'echo') {
@@ -639,7 +666,7 @@ function listeningNote(rng, chapter, diff) {
       audio: { type: 'notes', notes: [target], reference },
       explanation: `${reference} to ${target} is a ${intervalLabel(interval)}. Sing it back from the reference to check.`,
     }, intervalLabel(interval),
-    shuffle(rng, INTERVALS.filter((i) => i !== interval)).slice(0, 3).map(intervalLabel));
+    shuffle(rng, INTERVALS.filter((i) => i !== interval && i[2] !== interval[2])).slice(0, 3).map(intervalLabel));
   }
   if (variant === 'scale') {
     const tonic = pick(rng, ['C', 'D', 'G', 'A', 'E']);
@@ -684,7 +711,7 @@ function listeningNote(rng, chapter, diff) {
       reference: { name: `${tonic}4`, label: `Tonic: ${tonic}4` },
       audio: { type: 'cadence', chords, reference: `${tonic}4` },
       explanation: `${ROMAN[from]}–${ROMAN[to]} is a ${name} cadence. Perfect lands home, plagal is the “Amen”, imperfect stops mid-sentence on V.`,
-    }, name, ['perfect', 'plagal', 'imperfect'].filter((n) => n !== name).concat('interrupted'));
+    }, name, ['perfect', 'plagal', 'imperfect'].filter((n) => n !== name));
   }
   // concert pitch
   const [instrument, steps, semis, rule] = pick(rng, TRANSPOSING.slice(0, 4));
@@ -734,7 +761,7 @@ function listeningBeat(rng, chapter, diff) {
       stem: 'Theory in sound: the right hand squeezes equal notes between each left-hand beat. Tick (✓) one box to name the subdivision.',
       diagram: {
         type: 'staff', clef: 'treble', timeSig: '4/4',
-        notes: Array.from({ length: tuplet }, () => ({ name: 'E5', dur: 'semiquaver' })),
+        notes: Array.from({ length: tuplet }, () => ({ name: 'E5', dur: tuplet === 3 ? 'quaver' : 'semiquaver' })),
         brackets: [{ from: 0, to: tuplet - 1, label: String(tuplet) }],
         revealOnly: true,
       },
@@ -756,9 +783,7 @@ function listeningBeat(rng, chapter, diff) {
     .slice(0, 3).map((o) => patternLabel(rhythmPattern(o)));
   return mcq(rng, {
     ...base,
-    stem: variant === 'grouping'
-      ? 'Theory in sound: listen to where the left-hand bass accents land. Tick (✓) one box to show the time signature and grouping.'
-      : 'Theory in sound: listen to the two-hand piano pattern. Tick (✓) one box to name the time signature.',
+    stem: 'Theory in sound: listen to where the left-hand bass accents land. Tick (✓) one box to show the time signature and grouping.',
     diagram: null,
     audio: { type: 'pattern', pattern },
     explanation: `It was ${answer}: bass accents mark the groups (${pattern.grouping.join(' + ')}).`,
