@@ -470,11 +470,23 @@ function startSession({ mode, chapter, kind, total, seconds = null, hotspot = nu
   nextQuestion();
 }
 
+// Encounter rounds cycle game types: the hotspot's own game first, then
+// listening-note, rhythm/beat and text games, so each encounter mixes
+// formats instead of repeating one quiz type.
+const ROUND_KINDS = ['note', 'beat', 'text'];
+const ROUND_NAMES = { note: 'Listening game', beat: 'Rhythm game', text: 'Theory game', mixed: 'Mixed game' };
+function kindForRound(session) {
+  if (session.mode !== 'adventure') return session.kind;
+  if (session.index === 0) return session.kind;
+  const cycle = ROUND_KINDS.filter((k) => k !== session.kind);
+  return cycle[(session.index - 1) % cycle.length];
+}
+
 function nextQuestion() {
   if (session.index >= session.total) return showResult();
   const chapter = session.chapter ?? 1 + Math.floor(Math.random() * 8);
   const q = generateQuestion({
-    chapter, kind: session.kind,
+    chapter, kind: kindForRound(session),
     difficulty: difficultyFor(CHAPTER_TOPICS[chapter]),
   });
   showQuestion(q, { retry: false });
@@ -535,7 +547,7 @@ function showQuestion(q, { retry }) {
   render(`
   <header class="question-head">
     <button class="btn small ghost" id="quit">← ${session.mode === 'adventure' ? esc(district.name) : 'Map'}</button>
-    <span>${esc(district.name)} · ${esc(q.topic)}${session.mode === 'adventure' ? ` · Round ${session.index + 1} of ${session.total}` : ''}</span>
+    <span>${esc(district.name)} · ${esc(q.topic)}${session.mode === 'adventure' ? ` · Round ${session.index + 1} of ${session.total} · ${ROUND_NAMES[q.kind] ?? 'Game'}` : ''}</span>
     <span>Combo ×${session.combo} · ${session.points} pts ${battleClock}</span>
     ${session.mode !== 'battle' ? '<button class="btn small ghost" id="open-cheat-q">📜 Cheat sheet</button>' : ''}
   </header>
