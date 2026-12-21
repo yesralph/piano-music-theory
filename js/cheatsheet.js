@@ -272,12 +272,12 @@ export const CHEAT_SHEET = [
   },
 ];
 
-export function cheatSheetHtml() {
+export function cheatSheetHtml(openChapter = null) {
   return `
     <p class="cheat-intro">Your Grade 5 cheat sheet, organised by district.
     Open a section to check the rule, then head back into the kingdom.</p>
     ${CHEAT_SHEET.map((s, i) => `
-      <details class="cheat-section" ${i === 0 ? 'open' : ''}>
+      <details class="cheat-section" id="cheat-section-${i}" ${(openChapter == null ? i === 0 : i === openChapter || (openChapter === 5 && i === 0)) ? 'open' : ''}>
         <summary>${s.title}</summary>
         <div class="cheat-body">${s.body}</div>
       </details>`).join('')}`;

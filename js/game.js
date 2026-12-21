@@ -284,7 +284,7 @@ function wireSoundBar() {
 
 // ------------------------------------------------------------- cheat sheet
 
-function openCheatSheet() {
+function openCheatSheet(chapter = null) {
   document.querySelector('.cheat-overlay')?.remove();
   const overlay = document.createElement('div');
   overlay.className = 'cheat-overlay';
@@ -296,11 +296,15 @@ function openCheatSheet() {
         <h2>📜 Cheat sheet — Grade 5 reference</h2>
         <button class="btn small" id="cheat-close">Close ✕</button>
       </header>
-      ${cheatSheetHtml()}
+      ${cheatSheetHtml(chapter)}
     </div>`;
   document.body.appendChild(overlay);
   const close = () => overlay.remove();
   overlay.querySelector('#cheat-close').addEventListener('click', close);
+  if (chapter != null) {
+    overlay.querySelector(`#cheat-section-${chapter}`)
+      ?.scrollIntoView({ block: 'start' });
+  }
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
 }
 
@@ -425,6 +429,7 @@ function showDistrict(chapter) {
     <p class="eyebrow">District ${chapter} · ${esc(district.tagline)}</p>
     <h1>${esc(district.name)}</h1>
     <p>${esc(district.intro)}</p>
+    <p><button class="btn small" id="review-district">📖 Review the ${esc(CHAPTER_TOPICS[chapter])} pages first</button></p>
     <div class="groove-meter" aria-label="District groove ${groove} of ${ENCOUNTERS_PER_DISTRICT}">
       ${Array.from({ length: ENCOUNTERS_PER_DISTRICT }, (_, i) =>
         `<span class="groove-dot ${i < groove ? 'lit' : ''}"></span>`).join('')}
@@ -443,6 +448,7 @@ function showDistrict(chapter) {
     ? `<p class="collectible">Collectible found: ${esc(district.collectible)}</p>` : ''}`);
 
   app.querySelector('#back-home').addEventListener('click', showHome);
+  app.querySelector('#review-district').addEventListener('click', () => openCheatSheet(chapter));
   app.querySelectorAll('.hotspot').forEach((btn) => btn.addEventListener('click', () => {
     const hotspot = district.hotspots.find((h) => h.id === btn.dataset.hotspot);
     const dialogue = app.querySelector('#dialogue');
@@ -549,7 +555,7 @@ function showQuestion(q, { retry }) {
     <button class="btn small ghost" id="quit">← ${session.mode === 'adventure' ? esc(district.name) : 'Map'}</button>
     <span>${esc(district.name)} · ${esc(q.topic)}${session.mode === 'adventure' ? ` · Round ${session.index + 1} of ${session.total} · ${ROUND_NAMES[q.kind] ?? 'Game'}` : ''}</span>
     <span>Combo ×${session.combo} · ${session.points} pts ${battleClock}</span>
-    ${session.mode !== 'battle' ? '<button class="btn small ghost" id="open-cheat-q">📜 Cheat sheet</button>' : ''}
+    ${session.mode !== 'battle' ? `<button class="btn small ghost" id="open-cheat-q">📖 Review: ${esc(CHAPTER_TOPICS[q.chapter])}</button>` : ''}
   </header>
   ${session.hotspot && session.mode === 'adventure'
     ? `<p class="dialogue-line"><strong>${esc(session.hotspot.npc)}:</strong> “${esc(session.hotspot.line)}”</p>` : ''}
@@ -572,7 +578,7 @@ function showQuestion(q, { retry }) {
     <div id="feedback" aria-live="polite"></div>
   </section>`);
 
-  app.querySelector('#open-cheat-q')?.addEventListener('click', openCheatSheet);
+  app.querySelector('#open-cheat-q')?.addEventListener('click', () => openCheatSheet(q.chapter));
   app.querySelector('#quit').addEventListener('click', () => {
     clearInterval(session.battleTimer);
     session.mode === 'adventure' ? showDistrict(q.chapter) : showHome();
@@ -623,10 +629,12 @@ function showQuestion(q, { retry }) {
         <p><em>Remember!</em> ${esc(q.explanation)}</p>
         <div class="row">
           ${canRetry ? `<button class="btn" id="try-again">${isTapback ? 'Try again slower' : 'Try again'}</button>` : '<span>Recital Duel is one-shot — no Try again.</span>'}
+          ${session.mode !== 'battle' ? `<button class="btn" id="review-topic">📖 Review ${esc(CHAPTER_TOPICS[q.chapter])} pages</button>` : ''}
           <button class="btn primary" id="next">${session.index >= session.total ? 'See report' : 'Next'}</button>
         </div>
       </div>`;
     feedback.querySelector('#next').addEventListener('click', nextQuestion);
+    feedback.querySelector('#review-topic')?.addEventListener('click', () => openCheatSheet(q.chapter));
     feedback.querySelector('#try-again')?.addEventListener('click', () => {
       session.index -= 1; // retry replaces this question in the session
       if (correct) { session.correct -= 1; }
