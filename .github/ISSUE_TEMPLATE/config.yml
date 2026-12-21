@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Play the game
+    url: https://yesralph.github.io/piano-music-theory/
+    about: Try the current version before suggesting a change.
+  - name: Contributing guide
+    url: https://github.com/yesralph/piano-music-theory/blob/main/CONTRIBUTING.md
+    about: How parents and teachers can suggest questions or send code.

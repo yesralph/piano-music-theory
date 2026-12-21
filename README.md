@@ -74,6 +74,13 @@ Parents and teachers very welcome — you do not need to be a programmer to
 suggest a question or report a confusing screen. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Feedback & feature requests
+
+The official channel is
+[GitHub Issues](https://github.com/yesralph/piano-music-theory/issues/new/choose):
+pick **Feature request / feedback**, **Bug report**, or
+**Question suggestion**. Code changes are welcome as pull requests.
+
 ## Licence
 
 PolyForm Noncommercial License 1.0.0 — free for personal, educational and
