@@ -372,6 +372,10 @@ function showHome() {
       <button class="btn" id="open-cheat">Open cheat sheet</button>
     </article>
     <article class="card mode">
+      <h2>Mock Exam Paper</h2><p>Original questions in the shape of the ABRSM Grade 5 sample paper: 7 sections, weighted like the real 75-mark paper (Keys & scales counts most). One shot per question, section report at the end.</p>
+      <button class="btn" id="start-exam">Start mock exam (30 questions)</button>
+    </article>
+    <article class="card mode">
       <h2>Recital Duel</h2><p>90 seconds against Rex the rival pianist. One shot per question — no Try again here.</p>
       <button class="btn" id="start-battle">Start duel</button>
     </article>
@@ -402,6 +406,8 @@ function showHome() {
     });
   });
   app.querySelector('#open-cheat').addEventListener('click', openCheatSheet);
+  app.querySelector('#start-exam').addEventListener('click', () =>
+    startSession({ mode: 'exam', chapter: null, kind: 'text', total: EXAM_SEQUENCE.length }));
   app.querySelector('#start-battle').addEventListener('click', () =>
     startSession({ mode: 'battle', chapter: null, kind: 'mixed', total: Infinity, seconds: 90 }));
   app.querySelector('#train-next')?.addEventListener('click', () =>
@@ -466,10 +472,19 @@ function showDistrict(chapter) {
 
 let session = null;
 
+// Mock exam sequence mirrors the sample paper's section weighting
+// (Rhythm 10, Pitch 10, Keys & scales 15, Intervals 10, Chords 10,
+// Terms 10, Context 10 of 75 marks), mapped to game chapters
+// (Pitch = clefs 2 + transposition 3; Terms = 7).
+const EXAM_SEQUENCE = [
+  1, 1, 1, 1, 2, 3, 2, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5,
+  6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8,
+];
+
 function startSession({ mode, chapter, kind, total, seconds = null, hotspot = null }) {
   session = {
     mode, chapter, kind, total, hotspot,
-    index: 0, correct: 0, combo: 0, points: 0,
+    index: 0, correct: 0, combo: 0, points: 0, sectionStats: {},
     deadline: seconds ? Date.now() + seconds * 1000 : null,
     battleTimer: null,
   };
@@ -490,7 +505,9 @@ function kindForRound(session) {
 
 function nextQuestion() {
   if (session.index >= session.total) return showResult();
-  const chapter = session.chapter ?? 1 + Math.floor(Math.random() * 8);
+  const chapter = session.mode === 'exam'
+    ? EXAM_SEQUENCE[session.index]
+    : session.chapter ?? 1 + Math.floor(Math.random() * 8);
   const q = generateQuestion({
     chapter, kind: kindForRound(session),
     difficulty: difficultyFor(CHAPTER_TOPICS[chapter]),
@@ -523,6 +540,12 @@ function showResult() {
     <p class="eyebrow">${mode === 'adventure' ? 'Festival review' : mode === 'battle' ? 'Recital Duel result' : 'Piano Studio report'}</p>
     <h1>${correct} / ${index} correct · ${points} points</h1>
     ${grooveNote}
+    ${mode === 'exam' ? `<table class="cheat-table"><thead><tr><th>Section</th><th>Score</th><th>Review</th></tr></thead><tbody>
+      ${Object.entries(session.sectionStats).sort((a, b) => a[0] - b[0]).map(([ch, st]) =>
+        `<tr><td>${esc(CHAPTER_TOPICS[ch])}</td><td>${st.correct}/${st.seen}</td>
+         <td><button class="btn small" data-review-ch="${ch}">📖 Review</button></td></tr>`).join('')}
+      </tbody></table>
+      <p>Scaled to the real paper: about ${Math.round((correct / Math.max(1, index)) * 75)}/75. Pass is 50, merit 60, distinction 65.</p>` : ''}
     ${weak ? `<p>Journal note: train <strong>${esc(weak)}</strong> next.</p>` : '<p>No weak topic standing out — nice playing.</p>'}
     <div class="row">
       ${mode === 'adventure'
@@ -536,6 +559,8 @@ function showResult() {
     startSession({ mode, chapter, kind: session.kind, total: session.total === Infinity ? Infinity : session.total, seconds: mode === 'battle' ? 90 : null, hotspot: session.hotspot }));
   app.querySelector('#to-district')?.addEventListener('click', () => showDistrict(chapter));
   app.querySelector('#to-map').addEventListener('click', showHome);
+  app.querySelectorAll('[data-review-ch]').forEach((b) =>
+    b.addEventListener('click', () => openCheatSheet(Number(b.dataset.reviewCh))));
 }
 
 // ------------------------------------------------------------------ questions
@@ -604,6 +629,8 @@ function showQuestion(q, { retry }) {
     if (answered) return;
     answered = true;
     recordAnswer(q.topic, correct);
+    const sec = session.sectionStats[q.chapter] ??= { seen: 0, correct: 0 };
+    sec.seen += 1; if (correct) sec.correct += 1;
     session.index += 1;
     let earned = 0;
     if (correct) {
@@ -622,14 +649,14 @@ function showQuestion(q, { retry }) {
       app.querySelector('#diagram').innerHTML = renderDiagram(q.diagram);
     }
     if (q.kind === 'note') playListeningNote(q, { demoOnly: false }).catch(() => {});
-    const canRetry = session.mode !== 'battle' && !correct;
+    const canRetry = session.mode !== 'battle' && session.mode !== 'exam' && !correct;
     feedback.innerHTML = `
       <div class="feedback ${correct ? 'good' : 'bad'}">
         <p><strong>${correct ? `Correct! +${earned} points` : 'Not quite.'}</strong> ${esc(detail)}</p>
         <p><em>Remember!</em> ${esc(q.explanation)}</p>
         <div class="row">
           ${canRetry ? `<button class="btn" id="try-again">${isTapback ? 'Try again slower' : 'Try again'}</button>` : '<span>Recital Duel is one-shot — no Try again.</span>'}
-          ${session.mode !== 'battle' ? `<button class="btn" id="review-topic">📖 Review ${esc(CHAPTER_TOPICS[q.chapter])} pages</button>` : ''}
+          ${session.mode !== 'battle' && session.mode !== 'exam' ? `<button class="btn" id="review-topic">📖 Review ${esc(CHAPTER_TOPICS[q.chapter])} pages</button>` : ''}
           <button class="btn primary" id="next">${session.index >= session.total ? 'See report' : 'Next'}</button>
         </div>
       </div>`;

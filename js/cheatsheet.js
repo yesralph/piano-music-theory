@@ -266,6 +266,16 @@ export const CHEAT_SHEET = [
     id: 'context',
     title: '8 · Music in context & exam tips',
     body: `
+<h3>Exam map (75 marks, 2 hours)</h3>
+<table class="cheat-table"><thead><tr><th>Section</th><th>Marks</th><th>Question types</th></tr></thead><tbody>
+<tr><td>1 Rhythm</td><td>10</td><td>circle time signature; rewrite compound↔simple; complete sentences with a number; tick correctly grouped bar; rests tick/cross</td></tr>
+<tr><td>2 Pitch</td><td>10</td><td>name the note; enharmonic equivalent; transposition spot-the-mistakes (tick/cross key signature + each note); compare bars A/B/C octave true/false</td></tr>
+<tr><td>3 Keys & scales</td><td>15</td><td>correct key signature; circle key of melodies; X/Y missing scale notes; circle clef to form minor scales; chromatic scale true/false; degree names true/false</td></tr>
+<tr><td>4 Intervals</td><td>10</td><td>name intervals (incl. compound); circle type; write note higher to form named interval</td></tr>
+<tr><td>5 Chords</td><td>10</td><td>suitable chords I/II/IV/V in cadence boxes; name cadences; marked chords with inversions</td></tr>
+<tr><td>6 Terms & instruments</td><td>10</td><td>term meanings; written-out ornaments in brackets; instrument/voice true/false</td></tr>
+<tr><td>7 Music in context</td><td>10</td><td>compare bars octave; five true/false statements; best instrument at same pitch; count scale-degree notes; complete sentences with bar numbers</td></tr>
+</tbody></table>
 <h3>Music in context</h3>
 <table class="cheat-table"><thead><tr><th>Question</th><th>Method</th></tr></thead><tbody>
 <tr><td>Read first</td><td>title, tempo, key, time, dynamics, Ped. … * , bar numbers</td></tr>
