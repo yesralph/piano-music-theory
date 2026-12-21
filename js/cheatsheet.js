@@ -58,106 +58,217 @@ export const CHEAT_SHEET = [
     id: 'rhythm',
     title: '1 · Rhythm & time signatures',
     body: `
-      <ul>
-        <li><strong>Simple time</strong> (2/4, 3/4, 4/4, 2/2…): each beat divides into <strong>2</strong>.</li>
-        <li><strong>Compound time</strong> (6/8, 9/8, 12/8): each beat divides into <strong>3</strong>; beats = top number ÷ 3 (6/8 = 2 dotted beats).</li>
-        <li><strong>Irregular time</strong>: 5/4, 7/4, 5/8, 7/8 — grouping follows the beaming/accents, e.g. 5/8 = 2+3 or 3+2; 7/8 = 2+2+3, 2+3+2 or 3+2+2.</li>
-        <li>Rewrite simple ↔ compound: keep the <strong>number of beats</strong>, change the beat unit (2/4 ↔ 6/8, 3/4 ↔ 9/8, 4/4 ↔ 12/8). Note values scale by 1½ or ⅔.</li>
-        <li><strong>Tuplets</strong>: triplet 3 in the time of 2 · duplet 2 in the time of 3 (compound) · quintuplet 5 in the time of 4 · sextuplet 6 in the time of 4. The bracket number tells you how many.</li>
-        <li>Group notes and rests to <strong>show each beat</strong>; in 4/4 show the middle of the bar (between beats 2 and 3) unless a dotted note crosses it symmetrically.</li>
-        <li>Note values: semibreve (whole) = 2 minims (half) = 4 crotchets (quarter) = 8 quavers (eighth) = 16 semiquavers (sixteenth). A dot adds half the value again.</li>
-      </ul>`,
+<h3>Time signatures</h3>
+<table class="cheat-table"><thead><tr><th>Type</th><th>Examples</th><th>Beat divides into</th><th>Beats</th></tr></thead><tbody>
+<tr><td>Simple</td><td>2/4, 3/4, 4/4, 2/2</td><td>2</td><td>top number</td></tr>
+<tr><td>Compound</td><td>6/8, 9/8, 12/8</td><td>3</td><td>top ÷ 3 (6/8 = 2 dotted beats)</td></tr>
+<tr><td>Irregular</td><td>5/4, 7/4, 5/8, 7/8</td><td>follows beaming</td><td>5/8 = 2+3 or 3+2; 7/8 = 2+2+3 / 2+3+2 / 3+2+2</td></tr>
+</tbody></table>
+<h3>Rewrite & tuplets</h3>
+<table class="cheat-table"><thead><tr><th>Change</th><th>Rule</th><th>Example</th></tr></thead><tbody>
+<tr><td>Simple ↔ compound</td><td>Keep number of beats, change beat unit</td><td>2/4↔6/8 · 3/4↔9/8 · 4/4↔12/8</td></tr>
+<tr><td>Triplet</td><td>3 in the time of 2</td><td>bracket 3</td></tr>
+<tr><td>Duplet</td><td>2 in the time of 3 (compound)</td><td>bracket 2</td></tr>
+<tr><td>Quintuplet</td><td>5 in the time of 4</td><td>bracket 5</td></tr>
+<tr><td>Sextuplet</td><td>6 in the time of 4</td><td>bracket 6</td></tr>
+</tbody></table>
+<h3>Note values</h3>
+<table class="cheat-table"><thead><tr><th>UK</th><th>US</th><th>Equals</th></tr></thead><tbody>
+<tr><td>Semibreve</td><td>Whole note</td><td>2 minims</td></tr>
+<tr><td>Minim</td><td>Half note</td><td>2 crotchets</td></tr>
+<tr><td>Crotchet</td><td>Quarter note</td><td>2 quavers</td></tr>
+<tr><td>Quaver</td><td>Eighth note</td><td>2 semiquavers</td></tr>
+<tr><td>Dot</td><td>—</td><td>adds half the value again</td></tr>
+</tbody></table>
+<h3>Grouping</h3>
+<table class="cheat-table"><thead><tr><th>Rule</th><th>Why</th></tr></thead><tbody>
+<tr class="cheat-highlight"><td>Show each beat</td><td>group notes/rests by beat</td></tr>
+<tr><td>4/4: show middle of bar</td><td>between beats 2 and 3, unless dotted note crosses symmetrically</td></tr>
+</tbody></table>
+      `,
   },
   {
     id: 'clefs',
     title: '2 · Clefs & pitch',
     body: `
-      <ul>
-        <li><strong>Treble</strong> lines E–G–B–D–F, spaces F–A–C–E. <strong>Bass</strong> lines G–B–D–F–A, spaces A–C–E–G.</li>
-        <li><strong>Alto clef</strong>: middle C is the middle line. <strong>Tenor clef</strong>: middle C is the 4th line up (2nd from top).</li>
-        <li>C clefs point at middle C — find that line first, then count from it.</li>
-        <li><strong>Enharmonic equivalents</strong>: same piano key, different name (F♯ = G♭, D♯ = E♭, B♯ = C, F𝄪 = G).</li>
-        <li>Octave signs: <strong>8va</strong> play an octave higher than written; <strong>8vb</strong> (or 8va below) an octave lower.</li>
-        <li>Grand staff: treble = right hand, bass = left hand; middle C sits on one ledger line between them.</li>
-      </ul>`,
+<h3>Clefs</h3>
+<table class="cheat-table"><thead><tr><th>Clef</th><th>Lines (bottom→top)</th><th>Spaces / Middle C</th></tr></thead><tbody>
+<tr><td>Treble</td><td>E–G–B–D–F</td><td>F–A–C–E</td></tr>
+<tr><td>Bass</td><td>G–B–D–F–A</td><td>A–C–E–G</td></tr>
+<tr class="cheat-highlight"><td>Alto</td><td>C clef</td><td>middle C = middle line</td></tr>
+<tr class="cheat-highlight"><td>Tenor</td><td>C clef</td><td>middle C = 4th line up (2nd from top)</td></tr>
+</tbody></table>
+<h3>Pitch signs</h3>
+<table class="cheat-table"><thead><tr><th>Sign</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>Enharmonic</td><td>same piano key, different name</td><td>F♯ = G♭ · B♯ = C</td></tr>
+<tr><td>8va</td><td>play octave higher than written</td><td>—</td></tr>
+<tr><td>8vb</td><td>play octave lower than written</td><td>—</td></tr>
+<tr><td>Grand staff</td><td>treble = RH, bass = LH</td><td>middle C: 1 ledger line between</td></tr>
+</tbody></table>
+      `,
   },
   {
     id: 'transposition',
     title: '3 · Transposition',
     body: `
-      <ul>
-        <li><strong>B♭ instruments</strong> (clarinet, trumpet): written C sounds B♭ — to write for them, transpose <strong>up a major 2nd</strong> from concert pitch.</li>
-        <li><strong>A instruments</strong> (clarinet in A): written C sounds A — write <strong>up a minor 3rd</strong>.</li>
-        <li><strong>F instruments</strong> (horn, cor anglais): written C sounds F below — write <strong>up a perfect 5th</strong>.</li>
-        <li><strong>Piccolo</strong> sounds an octave higher than written; <strong>double bass</strong> an octave lower. Piano, violin, flute, oboe, bassoon, trombone, guitar* are at concert pitch (*guitar sounds an octave lower).</li>
-        <li>Method: move every note by the interval (letter names first), then fix the key signature by the same interval, then check accidentals note by note.</li>
-        <li>Spot-the-mistakes: compare letter, accidental and octave separately — most errors hide in one of the three.</li>
-      </ul>`,
+<h3>Transposing instruments</h3>
+<table class="cheat-table"><thead><tr><th>Instrument</th><th>Written C sounds</th><th>Write up (from concert)</th></tr></thead><tbody>
+<tr><td>B♭ clarinet / trumpet</td><td>B♭</td><td>major 2nd</td></tr>
+<tr><td>A clarinet</td><td>A</td><td>minor 3rd</td></tr>
+<tr><td>F horn / cor anglais</td><td>F (below)</td><td>perfect 5th</td></tr>
+<tr><td>Piccolo</td><td>octave higher</td><td>write octave lower</td></tr>
+<tr><td>Double bass</td><td>octave lower</td><td>write octave higher</td></tr>
+<tr><td>Piano, flute, oboe, violin, bassoon, trombone</td><td>as written</td><td>concert pitch</td></tr>
+</tbody></table>
+<h3>Method</h3>
+<table class="cheat-table"><thead><tr><th>Step</th><th>Do</th></tr></thead><tbody>
+<tr><td>1</td><td>Move every note by the interval — letter names first</td></tr>
+<tr><td>2</td><td>Fix key signature by same interval</td></tr>
+<tr><td>3</td><td>Check accidentals note by note</td></tr>
+<tr><td>Spot mistakes</td><td>compare letter, accidental, octave separately</td></tr>
+</tbody></table>
+      `,
   },
   {
     id: 'keys',
     title: '4 · Keys, scales & circle of fifths',
     body: `
-      <ul>
-        <li>Order of sharps: <strong>F♯ C♯ G♯ D♯ A♯ E♯ B♯</strong> (Father Charles Goes Down And Ends Battle). Order of flats: <strong>B♭ E♭ A♭ D♭ G♭ C♭ F♭</strong> (reverse).</li>
-        <li>Major keys to 6 sharps/flats: C G D A E B F♯ (= G♭) / F B♭ E♭ A♭ D♭ G♭. Last sharp = leading note (semitone below tonic); last flat = 4th degree (tonic is a 4th below it / next flat in the order).</li>
-        <li>Relative minor: down a minor 3rd from the major tonic (same key signature). Harmonic minor: raise the 7th (♮/♯ accidental) both ways. Melodic minor: raise 6th and 7th going up, cancel them coming down.</li>
-        <li>Scale degree names: 1 tonic · 2 supertonic · 3 mediant · 4 subdominant · 5 dominant · 6 submediant · 7 leading note (leading tone).</li>
-        <li>Major scale pattern T–T–S–T–T–T–S. Natural minor T–S–T–T–S–T–T. Chromatic scale: all 12 semitones; ascending use sharps (and naturals), descending use flats, tonic/dominant/subdominant degrees keep their letter.</li>
-        <li>Circle of fifths: each step clockwise adds a sharp (up a 5th); anticlockwise adds a flat (down a 5th). F♯ major = G♭ major; D♯ minor = E♭ minor.</li>
-      </ul>`,
+<h3>Order of sharps & flats</h3>
+<table class="cheat-table"><thead><tr><th>Order</th><th>Sequence</th><th>Trick</th></tr></thead><tbody>
+<tr><td>Sharps</td><td>F♯ C♯ G♯ D♯ A♯ E♯ B♯</td><td>last sharp = leading note</td></tr>
+<tr><td>Flats</td><td>B♭ E♭ A♭ D♭ G♭ C♭ F♭</td><td>last flat = 4th degree; tonic a 4th below</td></tr>
+</tbody></table>
+<h3>Major keys (to 6 ♯/♭)</h3>
+<table class="cheat-table"><thead><tr><th>Sharps</th><th>Key</th><th>Flats</th><th>Key</th></tr></thead><tbody>
+<tr><td>0</td><td>C</td><td>1</td><td>F</td></tr>
+<tr><td>1</td><td>G</td><td>2</td><td>B♭</td></tr>
+<tr><td>2</td><td>D</td><td>3</td><td>E♭</td></tr>
+<tr><td>3</td><td>A</td><td>4</td><td>A♭</td></tr>
+<tr><td>4</td><td>E</td><td>5</td><td>D♭</td></tr>
+<tr><td>5</td><td>B</td><td>6</td><td>G♭</td></tr>
+<tr><td>6</td><td>F♯ (= G♭ major)</td><td></td><td></td></tr>
+</tbody></table>
+<h3>Scales</h3>
+<table class="cheat-table"><thead><tr><th>Scale</th><th>Pattern / Rule</th></tr></thead><tbody>
+<tr><td>Major</td><td>T–T–S–T–T–T–S</td></tr>
+<tr><td>Natural minor</td><td>T–S–T–T–S–T–T</td></tr>
+<tr><td>Harmonic minor</td><td>raise 7th both ways</td></tr>
+<tr><td>Melodic minor</td><td>raise 6th+7th up, cancel down</td></tr>
+<tr><td>Relative minor</td><td>down minor 3rd from major tonic, same key signature</td></tr>
+<tr><td>Chromatic</td><td>12 semitones; sharps up, flats down</td></tr>
+</tbody></table>
+<h3>Scale degrees</h3>
+<table class="cheat-table"><thead><tr><th>Degree</th><th>Name</th><th>Degree</th><th>Name</th></tr></thead><tbody>
+<tr><td>1</td><td>Tonic</td><td>5</td><td>Dominant</td></tr>
+<tr><td>2</td><td>Supertonic</td><td>6</td><td>Submediant</td></tr>
+<tr><td>3</td><td>Mediant</td><td>7</td><td>Leading note</td></tr>
+<tr><td>4</td><td>Subdominant</td><td></td><td></td></tr>
+</tbody></table>
+      `,
   },
   {
     id: 'intervals',
     title: '5 · Intervals',
     body: `
-      <ul>
-        <li>Number = count letter names inclusive (C→G = 5th). Quality = count semitones.</li>
-        <li>Perfect intervals: unison, 4th (5 semitones), 5th (7), octave (12). Major: 2nd (2), 3rd (4), 6th (9), 7th (11). Minor = major minus 1 semitone.</li>
-        <li>Diminished = perfect/minor minus 1; augmented = perfect/major plus 1. Watch spelling: C→F♯ is an augmented 4th, C→G♭ a diminished 5th — same piano keys, different interval.</li>
-        <li>Compound interval = octave + simple interval (9th = octave + 2nd, 11th = octave + 4th). Reduce by subtracting 7 from the number.</li>
-        <li>With a key signature, apply it before counting semitones; accidentals in the music override the signature for that bar.</li>
-        <li>Quick check from the major scale of the lower note: if the upper note is in that scale it is major/perfect; one semitone lower is minor/diminished.</li>
-      </ul>`,
+<h3>Interval rules</h3>
+<table class="cheat-table"><thead><tr><th>Step</th><th>Rule</th><th>Example</th></tr></thead><tbody>
+<tr><td>Number</td><td>count letter names inclusive</td><td>C→G = 5th</td></tr>
+<tr><td>Quality</td><td>count semitones</td><td>C→G = 7 = perfect</td></tr>
+<tr class="cheat-highlight"><td>Diminished</td><td>perfect/minor − 1 semitone</td><td>C→G♭ = dim 5th</td></tr>
+<tr class="cheat-highlight"><td>Augmented</td><td>perfect/major + 1 semitone</td><td>C→F♯ = aug 4th</td></tr>
+<tr><td>Compound</td><td>octave + simple; number − 7</td><td>9th = 2nd, 11th = 4th</td></tr>
+<tr><td>Key signature</td><td>apply before counting; accidentals override that bar</td><td>—</td></tr>
+</tbody></table>
+      `,
   },
   {
     id: 'chords',
     title: '6 · Chords, inversions & cadences',
     body: `
-      <ul>
-        <li>Grade 5 chords: <strong>I, II, IV, V</strong> (capital numerals, even in minor keys). Build each from scale degrees: I = 1-3-5, II = 2-4-6, IV = 4-6-1, V = 5-7-2.</li>
-        <li>Inversions: <strong>a</strong> = root position (root in bass) · <strong>b</strong> = first inversion (3rd in bass) · <strong>c</strong> = second inversion (5th in bass). Read the bass note first.</li>
-        <li>Cadences (Grade 5 only these three): <strong>perfect</strong> V–I · <strong>plagal</strong> IV–I (“Amen”) · <strong>imperfect</strong> ends on V (I–V, II–V, IV–V). Interrupted cadence is Grade 6 — not here.</li>
-        <li>In minor keys, V uses the raised 7th (leading note) — check for the accidental.</li>
-        <li>Suitable-chord boxes: the melody note must be a chord note of I, II, IV or V in that key; strong beats and cadence points narrow it down.</li>
-        <li>Marked chords A/B/C on the grand staff: collect every pitch in both staves, then match to I/II/IV/V and inversion by the lowest note.</li>
-      </ul>`,
+<h3>Grade 5 chords</h3>
+<table class="cheat-table"><thead><tr><th>Chord</th><th>Scale degrees</th><th>In C major</th></tr></thead><tbody>
+<tr><td>I</td><td>1-3-5</td><td>C–E–G</td></tr>
+<tr><td>II</td><td>2-4-6</td><td>D–F–A</td></tr>
+<tr><td>IV</td><td>4-6-1</td><td>F–A–C</td></tr>
+<tr><td>V</td><td>5-7-2</td><td>G–B–D (minor: raised 7th)</td></tr>
+</tbody></table>
+<h3>Inversions</h3>
+<table class="cheat-table"><thead><tr><th>Label</th><th>Name</th><th>Bass note</th></tr></thead><tbody>
+<tr><td>a</td><td>root position</td><td>root</td></tr>
+<tr><td>b</td><td>1st inversion</td><td>3rd</td></tr>
+<tr><td>c</td><td>2nd inversion</td><td>5th</td></tr>
+</tbody></table>
+<h3>Cadences (Grade 5)</h3>
+<table class="cheat-table"><thead><tr><th>Cadence</th><th>Chords</th><th>Sounds like</th></tr></thead><tbody>
+<tr class="cheat-highlight"><td>Perfect</td><td>V–I</td><td>finished</td></tr>
+<tr><td>Plagal</td><td>IV–I</td><td>“Amen”</td></tr>
+<tr><td>Imperfect</td><td>I–V, II–V, IV–V</td><td>ends on V, unfinished</td></tr>
+</tbody></table>
+      `,
   },
   {
     id: 'terms',
     title: '7 · Terms, ornaments, instruments & voices',
     body: `
-      <ul>
-        <li><strong>Trill</strong>: rapid alternation with the note above, starting on the main note (Grade 5 written-out form). <strong>Mordent</strong>: main–upper–main. <strong>Inverted mordent</strong>: main–lower–main. <strong>Turn</strong>: upper–main–lower–main (or reverse after a note). <strong>Acciaccatura</strong>: crushed grace note before the beat; <strong>appoggiatura</strong>: leaning note on the beat taking half (or two-thirds dotted) of the main note's value.</li>
-        <li>Tempo: Largo/Lento slow · Adagio at ease · Andante walking pace · Moderato moderate · Allegretto fairly fast · Allegro fast · Vivace lively · Presto very fast. <em>rit.</em> slowing, <em>accel.</em> speeding, <em>a tempo</em> back to speed.</li>
-        <li>Expression: dolce sweetly · espressivo expressively · cantabile songlike · leggiero lightly · marcato marked · sostenuto sustained · simile similarly · sempre always · poco a poco little by little · <em>una corda</em> soft pedal, <em>tre corde</em> release it.</li>
-        <li>German: langsam slow · mäßig moderate · schnell fast · lebhaft lively · ausdrucksvoll expressively · zart tenderly.</li>
-        <li>Voices high→low: soprano, mezzo-soprano, alto (contralto), tenor, baritone, bass. SATB open score = four staves; short score = two staves (SA / TB).</li>
-        <li>Definite pitch: timpani, xylophone, glockenspiel, tubular bells. Indefinite: snare/bass drum, cymbals, triangle, tambourine. Reeds: oboe/bassoon/cor anglais = double; clarinet/saxophone = single; flute/piccolo = none.</li>
-      </ul>`,
+<h3>Ornaments</h3>
+<table class="cheat-table"><thead><tr><th>Ornament</th><th>Written out</th></tr></thead><tbody>
+<tr><td>Trill</td><td>rapid main ↔ note above, start on main</td></tr>
+<tr><td>Mordent</td><td>main–upper–main</td></tr>
+<tr><td>Inverted mordent</td><td>main–lower–main</td></tr>
+<tr><td>Turn</td><td>upper–main–lower–main</td></tr>
+<tr><td>Acciaccatura</td><td>crushed grace note, before beat</td></tr>
+<tr><td>Appoggiatura</td><td>leaning note on beat, takes ½ (⅔ if dotted)</td></tr>
+</tbody></table>
+<h3>Tempo terms</h3>
+<table class="cheat-table"><thead><tr><th>Term</th><th>Meaning</th><th>Term</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Largo / Lento</td><td>slow</td><td>Allegretto</td><td>fairly fast</td></tr>
+<tr><td>Adagio</td><td>at ease</td><td>Allegro</td><td>fast</td></tr>
+<tr><td>Andante</td><td>walking pace</td><td>Vivace</td><td>lively</td></tr>
+<tr><td>Moderato</td><td>moderate</td><td>Presto</td><td>very fast</td></tr>
+<tr><td>rit.</td><td>slowing</td><td>accel. / a tempo</td><td>speeding / back to speed</td></tr>
+</tbody></table>
+<h3>Expression & German</h3>
+<table class="cheat-table"><thead><tr><th>Term</th><th>Meaning</th><th>Term</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>dolce</td><td>sweetly</td><td>langsam</td><td>slow</td></tr>
+<tr><td>espressivo</td><td>expressively</td><td>mäßig</td><td>moderate</td></tr>
+<tr><td>cantabile</td><td>songlike</td><td>schnell</td><td>fast</td></tr>
+<tr><td>leggiero</td><td>lightly</td><td>lebhaft</td><td>lively</td></tr>
+<tr><td>marcato</td><td>marked</td><td>ausdrucksvoll</td><td>expressively</td></tr>
+<tr><td>una corda</td><td>soft pedal</td><td>tre corde</td><td>release soft pedal</td></tr>
+</tbody></table>
+<h3>Voices & instruments</h3>
+<table class="cheat-table"><thead><tr><th>Group</th><th>High → low / Examples</th></tr></thead><tbody>
+<tr><td>Voices</td><td>soprano · mezzo · alto · tenor · baritone · bass</td></tr>
+<tr><td>SATB open score</td><td>4 staves</td></tr>
+<tr><td>Short score</td><td>2 staves (SA / TB)</td></tr>
+<tr><td>Definite pitch</td><td>timpani, xylophone, glockenspiel, tubular bells</td></tr>
+<tr><td>Indefinite pitch</td><td>snare/bass drum, cymbals, triangle, tambourine</td></tr>
+<tr><td>Double reed</td><td>oboe, bassoon, cor anglais</td></tr>
+<tr><td>Single reed</td><td>clarinet, saxophone</td></tr>
+<tr><td>No reed</td><td>flute, piccolo</td></tr>
+</tbody></table>
+      `,
   },
   {
     id: 'context',
     title: '8 · Music in context & exam tips',
     body: `
-      <ul>
-        <li>Read the extract first: title, tempo mark, key signature, time signature, dynamics, pedal marks (Ped. … *), then the numbered bars.</li>
-        <li>TRUE/FALSE: check every word — one wrong detail (bar number, hand, octave) makes it false.</li>
-        <li>Compare bars A/B/C: pitch, rhythm, articulation, dynamics, hand distribution — name exactly what changed.</li>
-        <li>Counting questions (e.g. “how many tonic notes?”): fix the key, list the degree's pitch, scan both staves bar by bar, watch accidentals and ties (tied notes count once as a sound, but read the question).</li>
-        <li>“Complete the sentence with a bar number”: find the feature (cadence, sequence, highest note) then write only the number asked for.</li>
-        <li>Piano: black keys in groups of 2 and 3 — C is left of a 2-group, F left of a 3-group. 88 keys: A0 to C8. Thumb-under for scales; fingering 1=thumb … 5=little finger.</li>
-      </ul>`,
+<h3>Music in context</h3>
+<table class="cheat-table"><thead><tr><th>Question</th><th>Method</th></tr></thead><tbody>
+<tr><td>Read first</td><td>title, tempo, key, time, dynamics, Ped. … * , bar numbers</td></tr>
+<tr><td>TRUE / FALSE</td><td>check every word — one wrong detail = false</td></tr>
+<tr><td>Compare bars A/B/C</td><td>pitch, rhythm, articulation, dynamics, hands</td></tr>
+<tr><td>Counting notes</td><td>fix key → degree pitch → scan both staves, watch ties/accidentals</td></tr>
+<tr><td>Bar-number sentence</td><td>find feature (cadence/sequence/highest note), write only the number</td></tr>
+</tbody></table>
+<h3>Piano facts</h3>
+<table class="cheat-table"><thead><tr><th>Fact</th><th>Detail</th></tr></thead><tbody>
+<tr><td>Black keys</td><td>groups of 2 and 3; C left of 2-group, F left of 3-group</td></tr>
+<tr><td>88 keys</td><td>A0 to C8</td></tr>
+<tr><td>Fingering</td><td>1 = thumb … 5 = little finger</td></tr>
+<tr><td>Scales</td><td>thumb-under / finger-over</td></tr>
+</tbody></table>
+      `,
   },
 ];
 
