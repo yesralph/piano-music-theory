@@ -161,7 +161,7 @@ export function staffSvg(spec, { width = 560, originY = 46 } = {}) {
   }
   // C clefs: shift the glyph so its notch points at middle C —
   // middle line in alto, 4th line in tenor — and label it for learners.
-  const clefDy = clef === 'alto' ? -18 : clef === 'tenor' ? -36 : clef === 'treble' ? 12 : -4;
+  const clefDy = clef === 'alto' ? -18 : clef === 'tenor' ? -36 : clef === 'treble' ? -5 : -4;
   svg += `<text x="${x}" y="${bottomY + 6 + clefDy}" class="clef clef-${clef}">${CLEF_GLYPH[clef]}</text>`;
   if (clef === 'alto' || clef === 'tenor') {
     svg += `<text x="${x + 2}" y="${originY - 8}" class="clef-label">${clef} clef</text>`;
