@@ -40,6 +40,11 @@ function persist() {
 }
 
 const grooveOf = (chapter) => Math.min(ENCOUNTERS_PER_DISTRICT, save.groove[chapter] ?? 0);
+
+// Each encounter is a short set of rounds, sized by topic difficulty:
+// gentler topics 3, core topics 4, hardest topics 5.
+const ENCOUNTER_ROUNDS = { 1: 4, 2: 3, 3: 5, 4: 4, 5: 5, 6: 5, 7: 3, 8: 5 };
+export const encounterRounds = (chapter) => ENCOUNTER_ROUNDS[chapter] ?? 4;
 const accuracy = () => save.totalAnswered
   ? Math.round((save.totalCorrect / save.totalAnswered) * 100) : null;
 
@@ -443,10 +448,11 @@ function showDistrict(chapter) {
     const dialogue = app.querySelector('#dialogue');
     dialogue.hidden = false;
     dialogue.innerHTML = `<p><strong>${esc(hotspot.npc)}:</strong> “${esc(hotspot.line)}”</p>
-      <button class="btn primary" id="begin-encounter">Begin encounter</button>`;
+      <p><small>This encounter has ${encounterRounds(chapter)} rounds. Get at least half right to restore a groove shard.</small></p>
+      <button class="btn primary" id="begin-encounter">Begin encounter (${encounterRounds(chapter)} rounds)</button>`;
     dialogue.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     dialogue.querySelector('#begin-encounter').addEventListener('click', () =>
-      startSession({ mode: 'adventure', chapter, kind: hotspot.kind, total: 1, hotspot }));
+      startSession({ mode: 'adventure', chapter, kind: hotspot.kind, total: encounterRounds(chapter), hotspot }));
   }));
 }
 
@@ -477,11 +483,28 @@ function nextQuestion() {
 function showResult() {
   clearInterval(session?.battleTimer);
   const { mode, correct, index, points, chapter } = session;
+  let grooveNote = '';
+  if (mode === 'adventure' && index > 0 && correct >= Math.ceil(index / 2)) {
+    save.groove[chapter] = grooveOf(chapter) + 1;
+    if (grooveOf(chapter) >= 3 && save.unlocked === chapter && chapter < 8) {
+      save.unlocked = chapter + 1;
+    }
+    const district = districtByChapter(chapter);
+    if (grooveOf(chapter) >= ENCOUNTERS_PER_DISTRICT
+        && !save.collectibles.includes(district.collectible)) {
+      save.collectibles.push(district.collectible);
+    }
+    grooveNote = `<p>Groove shard restored (${grooveOf(chapter)}/${ENCOUNTERS_PER_DISTRICT}).</p>`;
+    persist();
+  } else if (mode === 'adventure') {
+    grooveNote = '<p>No groove shard this time — get at least half the rounds right. Try the encounter again!</p>';
+  }
   const weak = weakestTopic();
   render(`
   <section class="card result">
     <p class="eyebrow">${mode === 'adventure' ? 'Festival review' : mode === 'battle' ? 'Recital Duel result' : 'Piano Studio report'}</p>
     <h1>${correct} / ${index} correct · ${points} points</h1>
+    ${grooveNote}
     ${weak ? `<p>Journal note: train <strong>${esc(weak)}</strong> next.</p>` : '<p>No weak topic standing out — nice playing.</p>'}
     <div class="row">
       ${mode === 'adventure'
@@ -512,7 +535,7 @@ function showQuestion(q, { retry }) {
   render(`
   <header class="question-head">
     <button class="btn small ghost" id="quit">← ${session.mode === 'adventure' ? esc(district.name) : 'Map'}</button>
-    <span>${esc(district.name)} · ${esc(q.topic)}</span>
+    <span>${esc(district.name)} · ${esc(q.topic)}${session.mode === 'adventure' ? ` · Round ${session.index + 1} of ${session.total}` : ''}</span>
     <span>Combo ×${session.combo} · ${session.points} pts ${battleClock}</span>
     ${session.mode !== 'battle' ? '<button class="btn small ghost" id="open-cheat-q">📜 Cheat sheet</button>' : ''}
   </header>
@@ -572,16 +595,6 @@ function showQuestion(q, { retry }) {
       earned = retry ? 50 : 100;
       session.points += earned;
       save.score += earned;
-      if (session.mode === 'adventure') {
-        save.groove[q.chapter] = grooveOf(q.chapter) + 1;
-        if (grooveOf(q.chapter) >= 3 && save.unlocked === q.chapter && q.chapter < 8) {
-          save.unlocked = q.chapter + 1;
-        }
-        if (grooveOf(q.chapter) >= ENCOUNTERS_PER_DISTRICT
-            && !save.collectibles.includes(district.collectible)) {
-          save.collectibles.push(district.collectible);
-        }
-      }
     } else {
       session.combo = 0;
     }
