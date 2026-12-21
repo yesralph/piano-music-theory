@@ -17,6 +17,7 @@ import {
   soundCheck, backupTone, audioState, sampleRate, setVolume, getVolume, now,
 } from './audio.js';
 import { DISTRICTS, districtByChapter, ENCOUNTERS_PER_DISTRICT } from './world.js';
+import { cheatSheetHtml } from './cheatsheet.js';
 
 // --------------------------------------------------------------- saved state
 
@@ -275,6 +276,29 @@ function wireSoundBar() {
   });
 }
 
+
+// ------------------------------------------------------------- cheat sheet
+
+function openCheatSheet() {
+  document.querySelector('.cheat-overlay')?.remove();
+  const overlay = document.createElement('div');
+  overlay.className = 'cheat-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', 'Grade 5 cheat sheet reference');
+  overlay.innerHTML = `
+    <div class="cheat-panel">
+      <header class="cheat-head">
+        <h2>📜 Cheat sheet — Grade 5 reference</h2>
+        <button class="btn small" id="cheat-close">Close ✕</button>
+      </header>
+      ${cheatSheetHtml()}
+    </div>`;
+  document.body.appendChild(overlay);
+  const close = () => overlay.remove();
+  overlay.querySelector('#cheat-close').addEventListener('click', close);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+}
+
 function showHome() {
   const current = districtByChapter(Math.min(save.lastDistrict, save.unlocked));
   const restored = DISTRICTS.filter((d) => grooveOf(d.chapter) >= ENCOUNTERS_PER_DISTRICT).length;
@@ -335,6 +359,10 @@ function showHome() {
       <button class="btn" id="start-practice">Start practice</button>
     </article>
     <article class="card mode">
+      <h2>Cheat Sheet</h2><p>Grade 5 reference, organised by district — rhythm, clefs, transposition, keys, intervals, chords & cadences, terms & ornaments, exam tips.</p>
+      <button class="btn" id="open-cheat">Open cheat sheet</button>
+    </article>
+    <article class="card mode">
       <h2>Recital Duel</h2><p>90 seconds against Rex the rival pianist. One shot per question — no Try again here.</p>
       <button class="btn" id="start-battle">Start duel</button>
     </article>
@@ -364,6 +392,7 @@ function showHome() {
       total: 8,
     });
   });
+  app.querySelector('#open-cheat').addEventListener('click', openCheatSheet);
   app.querySelector('#start-battle').addEventListener('click', () =>
     startSession({ mode: 'battle', chapter: null, kind: 'mixed', total: Infinity, seconds: 90 }));
   app.querySelector('#train-next')?.addEventListener('click', () =>
@@ -485,6 +514,7 @@ function showQuestion(q, { retry }) {
     <button class="btn small ghost" id="quit">← ${session.mode === 'adventure' ? esc(district.name) : 'Map'}</button>
     <span>${esc(district.name)} · ${esc(q.topic)}</span>
     <span>Combo ×${session.combo} · ${session.points} pts ${battleClock}</span>
+    ${session.mode !== 'battle' ? '<button class="btn small ghost" id="open-cheat-q">📜 Cheat sheet</button>' : ''}
   </header>
   ${session.hotspot && session.mode === 'adventure'
     ? `<p class="dialogue-line"><strong>${esc(session.hotspot.npc)}:</strong> “${esc(session.hotspot.line)}”</p>` : ''}
@@ -507,6 +537,7 @@ function showQuestion(q, { retry }) {
     <div id="feedback" aria-live="polite"></div>
   </section>`);
 
+  app.querySelector('#open-cheat-q')?.addEventListener('click', openCheatSheet);
   app.querySelector('#quit').addEventListener('click', () => {
     clearInterval(session.battleTimer);
     session.mode === 'adventure' ? showDistrict(q.chapter) : showHome();
