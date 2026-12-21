@@ -495,6 +495,7 @@ function showQuestion(q, { retry }) {
         <span>${save.showNotes ? esc(q.reference.label) : 'Reference note (exam mode: name hidden)'}</span>
         <span class="reference-note" aria-label="Reference quarter note">♩ ${save.showNotes ? esc(q.reference.name) : '?'}</span>
       </div>` : ''}
+    <div id="hint-slot" aria-live="polite"></div>
     <div id="audio-controls" class="row"></div>
     <div id="tapback-zone"></div>
     <div id="drum-zone"></div>
@@ -663,8 +664,13 @@ function showQuestion(q, { retry }) {
   } else if (q.kind === 'text') {
     controls.innerHTML = `<button class="btn ghost" id="hint">Smart tip (hint)</button>`;
   }
+  if (isTapback) {
+    controls.innerHTML = `<button class="btn ghost" id="hint">Smart tip (hint)</button>`;
+  }
   controls.querySelector('#hint')?.addEventListener('click', () => {
-    feedback.innerHTML = `<p class="hint"><em>Smart tip:</em> ${esc(q.explanation)}</p>`;
+    const slot = app.querySelector('#hint-slot');
+    slot.innerHTML = `<p class="hint"><em>Smart tip:</em> ${esc(q.explanation)}</p>`;
+    slot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 
   if (isTapback) setupTapback(q, finish, arguments[1]?.tapTempoScale ?? 1);
