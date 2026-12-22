@@ -208,7 +208,7 @@ const patternLabel = (p) => `${p.timeSig}${p.grouping.length > 1 && p.timeSig.en
 // Each generator: (rng, difficulty) => question object.
 
 function ch1Text(rng, diff) {
-  const variant = pick(rng, ['beats', 'grouping', 'simpleCompound', 'tuplet', 'rest']);
+  const variant = pick(rng, ['beats', 'grouping', 'simpleCompound', 'tuplet', 'rest', 'doubleDot', 'upbeat', 'breve', 'demisemi']);
   const base = { chapter: 1, topic: 'Rhythm & time', kind: 'text' };
   if (variant === 'beats') {
     const [sig, unitName, answer] = pick(rng, [
@@ -258,6 +258,42 @@ function ch1Text(rng, diff) {
     }, `${name} — time of ${equalTo}`,
     ['triplet — time of 2', 'quintuplet — time of 4', 'sextuplet — time of 4', 'duplet — time of 3']
       .filter((x) => !x.startsWith(name)));
+  }
+  if (variant === 'doubleDot') {
+    const [note, ans, wrong] = pick(rng, [
+      ['dotted minim', '3 crotchets', ['2½ crotchets', '4 crotchets', '2 crotchets']],
+      ['double-dotted crotchet', '1¾ crotchets', ['1½ crotchets', '2 crotchets', '1¼ crotchets']],
+      ['double-dotted minim', '3½ crotchets', ['3 crotchets', '4 crotchets', '2¾ crotchets']],
+    ]);
+    return mcq(rng, { ...base,
+      stem: `Tick (✓) one box. How long is a ${note}?`,
+      explanation: 'First dot adds half the value; second dot adds half of the first dot (a quarter of the note).',
+    }, ans, wrong);
+  }
+  if (variant === 'upbeat') {
+    const [sig, up, ans] = pick(rng, [
+      ['3/4', 'one crotchet', '2 crotchets'], ['4/4', 'one quaver', '3½ crotchets'],
+      ['6/8', 'one quaver', '5 quavers'], ['2/4', 'one quaver', '1½ crotchets'],
+    ]);
+    return mcq(rng, { ...base,
+      stem: `A piece in ${sig} begins with an upbeat (anacrusis) of ${up}. Tick (✓) one box: how much is missing from the final bar?`,
+      explanation: 'Upbeat + final bar together make one complete bar — the final bar is short by exactly the upbeat.',
+    }, ans, ['nothing — the final bar is complete', 'one whole bar', 'half a bar']);
+  }
+  if (variant === 'breve') {
+    return mcq(rng, { ...base,
+      stem: 'Complete the sentence by adding a number. “A breve is equal to ___ crotchet(s).”',
+      explanation: 'Breve = 2 semibreves = 4 minims = 8 crotchets.',
+    }, '8', ['4', '2', '16']);
+  }
+  if (variant === 'demisemi') {
+    const [q, ans, wrong] = pick(rng, [
+      ['How many demisemiquavers (32nd notes) fit into one crotchet?', '8', ['4', '6', '16']],
+      ['How many semiquavers (16th notes) fit into one dotted crotchet?', '6', ['4', '3', '8']],
+    ]);
+    return mcq(rng, { ...base, stem: `Tick (✓) one box. ${q}`,
+      explanation: 'Each step halves: crotchet → 2 quavers → 4 semiquavers → 8 demisemiquavers. A dot adds half again.',
+    }, ans, wrong);
   }
   return mcq(rng, {
     ...base,

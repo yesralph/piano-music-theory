@@ -758,6 +758,7 @@ function showQuestion(q, { retry }) {
   if (isTapback) {
     controls.innerHTML = `<button class="btn ghost" id="hint">Smart tip (hint)</button>`;
   }
+  if (session.mode === 'exam') controls.querySelector('#hint')?.remove();
   controls.querySelector('#hint')?.addEventListener('click', () => {
     const slot = app.querySelector('#hint-slot');
     const HINTS = {
