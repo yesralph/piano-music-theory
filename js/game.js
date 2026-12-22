@@ -181,13 +181,13 @@ async function playListeningNote(q, { demoOnly = false } = {}) {
   if (q.reference && !demoOnly) {
     // Reference is an explicit quarter note (crotchet): 0.86s, key lit.
     playPianoNote(q.reference.name, { when: t, dur: 0.86, velocity: 0.95 });
-    flashKey(q.reference.name, 'LH', 860);
+    later(() => flashKey(q.reference.name, 'LH', 860), (t - now()) * 1000);
     t += 1.15;
   }
   const a = q.audio;
   if (!a) return;
   if (a.type === 'notes') {
-    a.notes.forEach((n) => { playPianoNote(n, { when: t, dur: 1.3 }); flashKey(n, 'RH', 500); });
+    a.notes.forEach((n) => { playPianoNote(n, { when: t, dur: 1.3 }); later(() => flashKey(n, 'RH', 500), (t - now()) * 1000); });
   } else if (a.type === 'scale') {
     a.notes.forEach((n, i) => {
       playPianoNote(n, { when: t + i * 0.34, dur: 0.9 });
@@ -195,7 +195,7 @@ async function playListeningNote(q, { demoOnly = false } = {}) {
     });
   } else if (a.type === 'chord') {
     playChord(a.notes, { when: t, dur: 1.8 });
-    a.notes.forEach((n) => flashKey(n, 'RH', 700));
+    later(() => a.notes.forEach((n) => flashKey(n, 'RH', 700)), (t - now()) * 1000);
   } else if (a.type === 'cadence') {
     a.chords.forEach((chord, i) => {
       const when = t + i * 1.25;
@@ -289,6 +289,7 @@ function wireSoundBar() {
 // ------------------------------------------------------------- cheat sheet
 
 function openCheatSheet(chapter = null) {
+  if (session?.mode === 'exam' && session.index < session.total) return; // no reference during mock exam
   document.querySelector('.cheat-overlay')?.remove();
   const overlay = document.createElement('div');
   overlay.className = 'cheat-overlay';
@@ -549,7 +550,7 @@ function showResult() {
         `<tr><td>${esc(CHAPTER_TOPICS[ch])}</td><td>${st.correct}/${st.seen}</td>
          <td><button class="btn small" data-review-ch="${ch}">📖 Review</button></td></tr>`).join('')}
       </tbody></table>
-      <p>Scaled to the real paper: about ${Math.round((correct / Math.max(1, index)) * 75)}/75. Pass is 50, merit 60, distinction 65.</p>` : ''}
+      <p>Rough practice estimate only (30 questions, not 75 weighted marks): about ${Math.round((correct / Math.max(1, index)) * 75)}/75. Pass is 50, merit 60, distinction 65.</p>` : ''}
     ${weak ? `<p>Journal note: train <strong>${esc(weak)}</strong> next.</p>` : '<p>No weak topic standing out — nice playing.</p>'}
     <div class="row">
       ${mode === 'adventure'
@@ -727,7 +728,7 @@ function showQuestion(q, { retry }) {
     controls.querySelector('#ref-only').addEventListener('click', async () => {
       await unlockAudio();
       playPianoNote(q.reference.name, { dur: 0.86, velocity: 0.95 });
-      flashKey(q.reference.name, 'LH', 860);
+      later(() => flashKey(q.reference.name, 'LH', 860), (t - now()) * 1000);
     });
     controls.querySelector('#demo-piano').addEventListener('click', () =>
       playListeningNote(q, { demoOnly: true }));

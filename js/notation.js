@@ -110,10 +110,11 @@ function noteSvg(note, clef, bottomY, x, { beamed = false, keyAccidentals = {}, 
       }
     }
   }
-  if (note.dotted) {
+  const dotCount = note.dots ?? (note.dotted ? 1 : 0);
+  for (let d = 0; d < dotCount; d++) {
     const step = Math.round((bottomY - y) / (LINE_GAP / 2));
     const dotY = step % 2 === 0 ? y - LINE_GAP / 2 : y; // dot sits in a space
-    svg += `<circle cx="${x + 15}" cy="${dotY}" r="2.2" class="dot"/>`;
+    svg += `<circle cx="${x + 15 + d * 8}" cy="${dotY}" r="2.2" class="dot"/>`;
   }
   return svg;
 }
