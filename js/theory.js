@@ -470,7 +470,7 @@ function ch5Text(rng, diff) {
 }
 
 function ch6Text(rng) {
-  const variant = pick(rng, ['cadence', 'inversion', 'suitableChord', 'markedChord']);
+  const variant = pick(rng, ['cadence', 'inversion', 'suitableChord', 'markedChord', 'cadential64']);
   const base = { chapter: 6, topic: 'Chords & cadences', kind: 'text' };
   const tonic = pick(rng, ['C', 'G', 'D', 'F']);
   if (variant === 'cadence') {
@@ -487,6 +487,13 @@ function ch6Text(rng) {
       },
       explanation: 'Perfect V–I, plagal IV–I, imperfect ends on V.',
     }, name, ['perfect', 'plagal', 'imperfect'].filter((n) => n !== name));
+  }
+  if (variant === 'cadential64') {
+    return mcq(rng, { ...base,
+      stem: `At a perfect cadence in ${tonic} major the chords are Ic – V – I (the 6/4–5/3 progression). Tick (✓) one box: what is the Ic chord really doing?`,
+      explanation: 'The cadential 6/4 is a decorated dominant: its 6th and 4th resolve down onto the 5th and 3rd of V over the dominant bass. It is not a tonic chord in function.',
+    }, 'Decorating the dominant (V) before it resolves to I',
+    ['Acting as a plain tonic chord', 'Starting a plagal cadence', 'Modulating to the subdominant']);
   }
   if (variant === 'inversion' || variant === 'markedChord') {
     const degree = pick(rng, [1, 2, 4, 5]);
