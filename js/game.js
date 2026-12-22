@@ -40,6 +40,11 @@ function persist() {
 }
 
 const grooveOf = (chapter) => Math.min(ENCOUNTERS_PER_DISTRICT, save.groove[chapter] ?? 0);
+
+// Each encounter is a short set of rounds, sized by topic difficulty:
+// gentler topics 3, core topics 4, hardest topics 5.
+const ENCOUNTER_ROUNDS = { 1: 4, 2: 3, 3: 5, 4: 4, 5: 5, 6: 5, 7: 3, 8: 5 };
+export const encounterRounds = (chapter) => ENCOUNTER_ROUNDS[chapter] ?? 4;
 const accuracy = () => save.totalAnswered
   ? Math.round((save.totalCorrect / save.totalAnswered) * 100) : null;
 
@@ -279,7 +284,7 @@ function wireSoundBar() {
 
 // ------------------------------------------------------------- cheat sheet
 
-function openCheatSheet() {
+function openCheatSheet(chapter = null) {
   document.querySelector('.cheat-overlay')?.remove();
   const overlay = document.createElement('div');
   overlay.className = 'cheat-overlay';
@@ -291,11 +296,15 @@ function openCheatSheet() {
         <h2>📜 Cheat sheet — Grade 5 reference</h2>
         <button class="btn small" id="cheat-close">Close ✕</button>
       </header>
-      ${cheatSheetHtml()}
+      ${cheatSheetHtml(chapter)}
     </div>`;
   document.body.appendChild(overlay);
   const close = () => overlay.remove();
   overlay.querySelector('#cheat-close').addEventListener('click', close);
+  if (chapter != null) {
+    overlay.querySelector(`#cheat-section-${chapter}`)
+      ?.scrollIntoView({ block: 'start' });
+  }
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
 }
 
@@ -363,6 +372,10 @@ function showHome() {
       <button class="btn" id="open-cheat">Open cheat sheet</button>
     </article>
     <article class="card mode">
+      <h2>Mock Exam Paper</h2><p>Original questions in the shape of the ABRSM Grade 5 sample paper: 7 sections, weighted like the real 75-mark paper (Keys & scales counts most). One shot per question, section report at the end.</p>
+      <button class="btn" id="start-exam">Start mock exam (30 questions)</button>
+    </article>
+    <article class="card mode">
       <h2>Recital Duel</h2><p>90 seconds against Rex the rival pianist. One shot per question — no Try again here.</p>
       <button class="btn" id="start-battle">Start duel</button>
     </article>
@@ -393,6 +406,8 @@ function showHome() {
     });
   });
   app.querySelector('#open-cheat').addEventListener('click', openCheatSheet);
+  app.querySelector('#start-exam').addEventListener('click', () =>
+    startSession({ mode: 'exam', chapter: null, kind: 'text', total: EXAM_SEQUENCE.length }));
   app.querySelector('#start-battle').addEventListener('click', () =>
     startSession({ mode: 'battle', chapter: null, kind: 'mixed', total: Infinity, seconds: 90 }));
   app.querySelector('#train-next')?.addEventListener('click', () =>
@@ -420,6 +435,7 @@ function showDistrict(chapter) {
     <p class="eyebrow">District ${chapter} · ${esc(district.tagline)}</p>
     <h1>${esc(district.name)}</h1>
     <p>${esc(district.intro)}</p>
+    <p><button class="btn small" id="review-district">📖 Review the ${esc(CHAPTER_TOPICS[chapter])} pages first</button></p>
     <div class="groove-meter" aria-label="District groove ${groove} of ${ENCOUNTERS_PER_DISTRICT}">
       ${Array.from({ length: ENCOUNTERS_PER_DISTRICT }, (_, i) =>
         `<span class="groove-dot ${i < groove ? 'lit' : ''}"></span>`).join('')}
@@ -438,15 +454,17 @@ function showDistrict(chapter) {
     ? `<p class="collectible">Collectible found: ${esc(district.collectible)}</p>` : ''}`);
 
   app.querySelector('#back-home').addEventListener('click', showHome);
+  app.querySelector('#review-district').addEventListener('click', () => openCheatSheet(chapter));
   app.querySelectorAll('.hotspot').forEach((btn) => btn.addEventListener('click', () => {
     const hotspot = district.hotspots.find((h) => h.id === btn.dataset.hotspot);
     const dialogue = app.querySelector('#dialogue');
     dialogue.hidden = false;
     dialogue.innerHTML = `<p><strong>${esc(hotspot.npc)}:</strong> “${esc(hotspot.line)}”</p>
-      <button class="btn primary" id="begin-encounter">Begin encounter</button>`;
+      <p><small>This encounter has ${encounterRounds(chapter)} rounds. Get at least half right to restore a groove shard.</small></p>
+      <button class="btn primary" id="begin-encounter">Begin encounter (${encounterRounds(chapter)} rounds)</button>`;
     dialogue.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     dialogue.querySelector('#begin-encounter').addEventListener('click', () =>
-      startSession({ mode: 'adventure', chapter, kind: hotspot.kind, total: 1, hotspot }));
+      startSession({ mode: 'adventure', chapter, kind: hotspot.kind, total: encounterRounds(chapter), hotspot }));
   }));
 }
 
@@ -454,21 +472,44 @@ function showDistrict(chapter) {
 
 let session = null;
 
+// Mock exam sequence mirrors the sample paper's section weighting
+// (Rhythm 10, Pitch 10, Keys & scales 15, Intervals 10, Chords 10,
+// Terms 10, Context 10 of 75 marks), mapped to game chapters
+// (Pitch = clefs 2 + transposition 3; Terms = 7).
+const EXAM_SEQUENCE = [
+  1, 1, 1, 1, 2, 3, 2, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5,
+  6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8,
+];
+
 function startSession({ mode, chapter, kind, total, seconds = null, hotspot = null }) {
   session = {
     mode, chapter, kind, total, hotspot,
-    index: 0, correct: 0, combo: 0, points: 0,
+    index: 0, correct: 0, combo: 0, points: 0, sectionStats: {},
     deadline: seconds ? Date.now() + seconds * 1000 : null,
     battleTimer: null,
   };
   nextQuestion();
 }
 
+// Encounter rounds cycle game types: the hotspot's own game first, then
+// listening-note, rhythm/beat and text games, so each encounter mixes
+// formats instead of repeating one quiz type.
+const ROUND_KINDS = ['note', 'beat', 'text'];
+const ROUND_NAMES = { note: 'Listening game', beat: 'Rhythm game', text: 'Theory game', mixed: 'Mixed game' };
+function kindForRound(session) {
+  if (session.mode !== 'adventure') return session.kind;
+  if (session.index === 0) return session.kind;
+  const cycle = ROUND_KINDS.filter((k) => k !== session.kind);
+  return cycle[(session.index - 1) % cycle.length];
+}
+
 function nextQuestion() {
   if (session.index >= session.total) return showResult();
-  const chapter = session.chapter ?? 1 + Math.floor(Math.random() * 8);
+  const chapter = session.mode === 'exam'
+    ? EXAM_SEQUENCE[session.index]
+    : session.chapter ?? 1 + Math.floor(Math.random() * 8);
   const q = generateQuestion({
-    chapter, kind: session.kind,
+    chapter, kind: kindForRound(session),
     difficulty: difficultyFor(CHAPTER_TOPICS[chapter]),
   });
   showQuestion(q, { retry: false });
@@ -477,11 +518,34 @@ function nextQuestion() {
 function showResult() {
   clearInterval(session?.battleTimer);
   const { mode, correct, index, points, chapter } = session;
+  let grooveNote = '';
+  if (mode === 'adventure' && index > 0 && correct >= Math.ceil(index / 2)) {
+    save.groove[chapter] = grooveOf(chapter) + 1;
+    if (grooveOf(chapter) >= 3 && save.unlocked === chapter && chapter < 8) {
+      save.unlocked = chapter + 1;
+    }
+    const district = districtByChapter(chapter);
+    if (grooveOf(chapter) >= ENCOUNTERS_PER_DISTRICT
+        && !save.collectibles.includes(district.collectible)) {
+      save.collectibles.push(district.collectible);
+    }
+    grooveNote = `<p>Groove shard restored (${grooveOf(chapter)}/${ENCOUNTERS_PER_DISTRICT}).</p>`;
+    persist();
+  } else if (mode === 'adventure') {
+    grooveNote = '<p>No groove shard this time — get at least half the rounds right. Try the encounter again!</p>';
+  }
   const weak = weakestTopic();
   render(`
   <section class="card result">
     <p class="eyebrow">${mode === 'adventure' ? 'Festival review' : mode === 'battle' ? 'Recital Duel result' : 'Piano Studio report'}</p>
     <h1>${correct} / ${index} correct · ${points} points</h1>
+    ${grooveNote}
+    ${mode === 'exam' ? `<table class="cheat-table"><thead><tr><th>Section</th><th>Score</th><th>Review</th></tr></thead><tbody>
+      ${Object.entries(session.sectionStats).sort((a, b) => a[0] - b[0]).map(([ch, st]) =>
+        `<tr><td>${esc(CHAPTER_TOPICS[ch])}</td><td>${st.correct}/${st.seen}</td>
+         <td><button class="btn small" data-review-ch="${ch}">📖 Review</button></td></tr>`).join('')}
+      </tbody></table>
+      <p>Scaled to the real paper: about ${Math.round((correct / Math.max(1, index)) * 75)}/75. Pass is 50, merit 60, distinction 65.</p>` : ''}
     ${weak ? `<p>Journal note: train <strong>${esc(weak)}</strong> next.</p>` : '<p>No weak topic standing out — nice playing.</p>'}
     <div class="row">
       ${mode === 'adventure'
@@ -495,6 +559,8 @@ function showResult() {
     startSession({ mode, chapter, kind: session.kind, total: session.total === Infinity ? Infinity : session.total, seconds: mode === 'battle' ? 90 : null, hotspot: session.hotspot }));
   app.querySelector('#to-district')?.addEventListener('click', () => showDistrict(chapter));
   app.querySelector('#to-map').addEventListener('click', showHome);
+  app.querySelectorAll('[data-review-ch]').forEach((b) =>
+    b.addEventListener('click', () => openCheatSheet(Number(b.dataset.reviewCh))));
 }
 
 // ------------------------------------------------------------------ questions
@@ -512,9 +578,9 @@ function showQuestion(q, { retry }) {
   render(`
   <header class="question-head">
     <button class="btn small ghost" id="quit">← ${session.mode === 'adventure' ? esc(district.name) : 'Map'}</button>
-    <span>${esc(district.name)} · ${esc(q.topic)}</span>
+    <span>${esc(district.name)} · ${esc(q.topic)}${session.mode === 'adventure' ? ` · Round ${session.index + 1} of ${session.total} · ${ROUND_NAMES[q.kind] ?? 'Game'}` : ''}</span>
     <span>Combo ×${session.combo} · ${session.points} pts ${battleClock}</span>
-    ${session.mode !== 'battle' ? '<button class="btn small ghost" id="open-cheat-q">📜 Cheat sheet</button>' : ''}
+    ${session.mode !== 'battle' ? `<button class="btn small ghost" id="open-cheat-q">📖 Review: ${esc(CHAPTER_TOPICS[q.chapter])}</button>` : ''}
   </header>
   ${session.hotspot && session.mode === 'adventure'
     ? `<p class="dialogue-line"><strong>${esc(session.hotspot.npc)}:</strong> “${esc(session.hotspot.line)}”</p>` : ''}
@@ -537,7 +603,7 @@ function showQuestion(q, { retry }) {
     <div id="feedback" aria-live="polite"></div>
   </section>`);
 
-  app.querySelector('#open-cheat-q')?.addEventListener('click', openCheatSheet);
+  app.querySelector('#open-cheat-q')?.addEventListener('click', () => openCheatSheet(q.chapter));
   app.querySelector('#quit').addEventListener('click', () => {
     clearInterval(session.battleTimer);
     session.mode === 'adventure' ? showDistrict(q.chapter) : showHome();
@@ -563,6 +629,8 @@ function showQuestion(q, { retry }) {
     if (answered) return;
     answered = true;
     recordAnswer(q.topic, correct);
+    const sec = session.sectionStats[q.chapter] ??= { seen: 0, correct: 0 };
+    sec.seen += 1; if (correct) sec.correct += 1;
     session.index += 1;
     let earned = 0;
     if (correct) {
@@ -572,16 +640,6 @@ function showQuestion(q, { retry }) {
       earned = retry ? 50 : 100;
       session.points += earned;
       save.score += earned;
-      if (session.mode === 'adventure') {
-        save.groove[q.chapter] = grooveOf(q.chapter) + 1;
-        if (grooveOf(q.chapter) >= 3 && save.unlocked === q.chapter && q.chapter < 8) {
-          save.unlocked = q.chapter + 1;
-        }
-        if (grooveOf(q.chapter) >= ENCOUNTERS_PER_DISTRICT
-            && !save.collectibles.includes(district.collectible)) {
-          save.collectibles.push(district.collectible);
-        }
-      }
     } else {
       session.combo = 0;
     }
@@ -591,17 +649,19 @@ function showQuestion(q, { retry }) {
       app.querySelector('#diagram').innerHTML = renderDiagram(q.diagram);
     }
     if (q.kind === 'note') playListeningNote(q, { demoOnly: false }).catch(() => {});
-    const canRetry = session.mode !== 'battle' && !correct;
+    const canRetry = session.mode !== 'battle' && session.mode !== 'exam' && !correct;
     feedback.innerHTML = `
       <div class="feedback ${correct ? 'good' : 'bad'}">
         <p><strong>${correct ? `Correct! +${earned} points` : 'Not quite.'}</strong> ${esc(detail)}</p>
         <p><em>Remember!</em> ${esc(q.explanation)}</p>
         <div class="row">
           ${canRetry ? `<button class="btn" id="try-again">${isTapback ? 'Try again slower' : 'Try again'}</button>` : '<span>Recital Duel is one-shot — no Try again.</span>'}
+          ${session.mode !== 'battle' && session.mode !== 'exam' ? `<button class="btn" id="review-topic">📖 Review ${esc(CHAPTER_TOPICS[q.chapter])} pages</button>` : ''}
           <button class="btn primary" id="next">${session.index >= session.total ? 'See report' : 'Next'}</button>
         </div>
       </div>`;
     feedback.querySelector('#next').addEventListener('click', nextQuestion);
+    feedback.querySelector('#review-topic')?.addEventListener('click', () => openCheatSheet(q.chapter));
     feedback.querySelector('#try-again')?.addEventListener('click', () => {
       session.index -= 1; // retry replaces this question in the session
       if (correct) { session.correct -= 1; }
@@ -698,6 +758,7 @@ function showQuestion(q, { retry }) {
   if (isTapback) {
     controls.innerHTML = `<button class="btn ghost" id="hint">Smart tip (hint)</button>`;
   }
+  if (session.mode === 'exam') controls.querySelector('#hint')?.remove();
   controls.querySelector('#hint')?.addEventListener('click', () => {
     const slot = app.querySelector('#hint-slot');
     const HINTS = {

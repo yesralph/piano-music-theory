@@ -138,6 +138,13 @@ export const CHEAT_SHEET = [
 <tr><td>Sharps</td><td>F♯ C♯ G♯ D♯ A♯ E♯ B♯</td><td>last sharp = leading note</td></tr>
 <tr><td>Flats</td><td>B♭ E♭ A♭ D♭ G♭ C♭ F♭</td><td>last flat = 4th degree; tonic a 4th below</td></tr>
 </tbody></table>
+<h3>Worked example: name the key</h3>
+<table class="cheat-table"><thead><tr><th>Step</th><th>Do this</th><th>Example: 3 sharps</th></tr></thead><tbody>
+<tr><td>1</td><td>Count the sharps/flats</td><td>F♯ C♯ G♯ = 3 sharps</td></tr>
+<tr><td>2</td><td>Sharps: tonic is a semitone above the last sharp</td><td>above G♯ is A → A major</td></tr>
+<tr><td>2 (flats)</td><td>Flats: tonic is the second-to-last flat</td><td>B♭ E♭ A♭ → E♭ major</td></tr>
+<tr><td>3</td><td>Relative minor: down a minor 3rd, same signature</td><td>A major → F♯ minor</td></tr>
+</tbody></table>
 <h3>Major keys (to 6 ♯/♭)</h3>
 <table class="cheat-table"><thead><tr><th>Sharps</th><th>Key</th><th>Flats</th><th>Key</th></tr></thead><tbody>
 <tr><td>0</td><td>C</td><td>1</td><td>F</td></tr>
@@ -170,6 +177,12 @@ export const CHEAT_SHEET = [
     id: 'intervals',
     title: '5 · Intervals',
     body: `
+<h3>Worked example: D♭ up to A</h3>
+<table class="cheat-table"><thead><tr><th>Step</th><th>Do this</th><th>D♭ → A</th></tr></thead><tbody>
+<tr><td>1</td><td>Count letter names inclusive → number</td><td>D-E-F-G-A = 5th</td></tr>
+<tr><td>2</td><td>Count semitones on the piano</td><td>D♭→A = 8 semitones</td></tr>
+<tr><td>3</td><td>Compare: perfect 5th = 7, so 8 is one more</td><td>augmented 5th</td></tr>
+</tbody></table>
 <h3>Interval rules</h3>
 <table class="cheat-table"><thead><tr><th>Step</th><th>Rule</th><th>Example</th></tr></thead><tbody>
 <tr><td>Number</td><td>count letter names inclusive</td><td>C→G = 5th</td></tr>
@@ -253,6 +266,16 @@ export const CHEAT_SHEET = [
     id: 'context',
     title: '8 · Music in context & exam tips',
     body: `
+<h3>Exam map (75 marks, 2 hours)</h3>
+<table class="cheat-table"><thead><tr><th>Section</th><th>Marks</th><th>Question types</th></tr></thead><tbody>
+<tr><td>1 Rhythm</td><td>10</td><td>circle time signature; rewrite compound↔simple; complete sentences with a number; tick correctly grouped bar; rests tick/cross</td></tr>
+<tr><td>2 Pitch</td><td>10</td><td>name the note; enharmonic equivalent; transposition spot-the-mistakes (tick/cross key signature + each note); compare bars A/B/C octave true/false</td></tr>
+<tr><td>3 Keys & scales</td><td>15</td><td>correct key signature; circle key of melodies; X/Y missing scale notes; circle clef to form minor scales; chromatic scale true/false; degree names true/false</td></tr>
+<tr><td>4 Intervals</td><td>10</td><td>name intervals (incl. compound); circle type; write note higher to form named interval</td></tr>
+<tr><td>5 Chords</td><td>10</td><td>suitable chords I/II/IV/V in cadence boxes; name cadences; marked chords with inversions</td></tr>
+<tr><td>6 Terms & instruments</td><td>10</td><td>term meanings; written-out ornaments in brackets; instrument/voice true/false</td></tr>
+<tr><td>7 Music in context</td><td>10</td><td>compare bars octave; five true/false statements; best instrument at same pitch; count scale-degree notes; complete sentences with bar numbers</td></tr>
+</tbody></table>
 <h3>Music in context</h3>
 <table class="cheat-table"><thead><tr><th>Question</th><th>Method</th></tr></thead><tbody>
 <tr><td>Read first</td><td>title, tempo, key, time, dynamics, Ped. … * , bar numbers</td></tr>
@@ -272,12 +295,12 @@ export const CHEAT_SHEET = [
   },
 ];
 
-export function cheatSheetHtml() {
+export function cheatSheetHtml(openChapter = null) {
   return `
     <p class="cheat-intro">Your Grade 5 cheat sheet, organised by district.
     Open a section to check the rule, then head back into the kingdom.</p>
     ${CHEAT_SHEET.map((s, i) => `
-      <details class="cheat-section" ${i === 0 ? 'open' : ''}>
+      <details class="cheat-section" id="cheat-section-${i}" ${(openChapter == null ? i === 0 : i === openChapter || (openChapter === 5 && i === 0)) ? 'open' : ''}>
         <summary>${s.title}</summary>
         <div class="cheat-body">${s.body}</div>
       </details>`).join('')}`;
