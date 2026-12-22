@@ -144,6 +144,28 @@ for (const [flat, sharp] of Object.entries({ 'D♭': 'C♯', 'E♭': 'D♯', 'G�
   const game = await import('node:fs').then((fs) => fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8'));
   if (!game.includes(`'${flat}': '${sharp}'`)) fail('flatKeyFlash', `${flat} has no key mapping`);
 }
+// Review findings (Meta AI review, 2026-12-21): guard each bug class.
+{
+  const fs = await import('node:fs');
+  const game = fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8');
+  // 1. Listening target flashes must be delayed to scheduled time.
+  if (/playPianoNote\(n, \{ when: t[^}]*\}\); flashKey/.test(game)) fail('reviewFindings', 'interval target flashes before it sounds');
+  if (/playChord\(a\.notes[^;]*;\s*a\.notes\.forEach\(\(n\) => flashKey/.test(game)) fail('reviewFindings', 'chord target flashes before it sounds');
+  // 4. Mock exam: cheat sheet locked during exam, scaling labelled estimate.
+  if (!game.includes("session?.mode === 'exam'")) fail('reviewFindings', 'cheat sheet not locked during mock exam');
+  if (!game.includes('Rough practice estimate')) fail('reviewFindings', '/75 scaling not labelled as estimate');
+  // 2. Every cheat-sheet figure renders; dotted figure actually has a dot.
+  const { cheatSheetHtml } = await import('../js/cheatsheet.js');
+  const html = cheatSheetHtml(null);
+  const figs = (html.match(/cheat-figure/g) || []).length;
+  const svgs = (html.match(/<svg/g) || []).length;
+  if (figs < 20 || svgs < figs) fail('reviewFindings', `cheat figures ${figs} svgs ${svgs}`);
+  if (!html.includes('class="dot"')) fail('reviewFindings', 'dotted minim figure renders without dot');
+  // 3. Regression golden specs use real renderer types/group sizes.
+  const reg = fs.readFileSync(new URL('./qc-regression.mjs', import.meta.url), 'utf8');
+  if (reg.includes("type: 'grand'")) fail('reviewFindings', "golden spec type 'grand' is not a renderer type");
+  if (/beams: \[\[/.test(reg)) fail('reviewFindings', 'golden beams must be group sizes, not index pairs');
+}
 console.log(`QC audit: ${checked} generated questions checked.`);
 if (errors.length) {
   console.error(`\n${errors.length} QC failure(s):`);
