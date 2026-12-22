@@ -5,6 +5,88 @@
  * for the chapter they are exploring.
  */
 
+import { renderDiagram } from './notation.js';
+
+// Worked notation examples shown at the top of each section —
+// seeing the notes beats reading about them.
+const FIGURES = {
+  0: [
+    ['Chromatic scale C to C — every semitone, black and white keys',
+      { type: 'staff', clef: 'treble', notes: ['C4','C♯4','D4','D♯4','E4','F4','F♯4','G4','G♯4','A4','A♯4','B4','C5'].map((name) => ({ name, dur: 'crotchet' })) }],
+    ['Intervals from C: 2nd, 3rd, 4th, 5th, 6th, 7th, octave (count letter names)',
+      { type: 'staff', clef: 'treble', notes: ['C4','D4','E4','F4','G4','A4','B4','C5'].map((name) => ({ name, dur: 'minim' })) }],
+  ],
+  1: [
+    ['Note values: semibreve (4), minim (2), crotchet (1), quaver (½), semiquaver (¼)',
+      { type: 'staff', clef: 'treble', timeSig: '4/4', notes: [{ name: 'C5', dur: 'semibreve' }] }],
+    ['Dotted notes: dot adds half. Dotted minim = 3 crotchets',
+      { type: 'staff', clef: 'treble', timeSig: '3/4', notes: [{ name: 'E5', dur: 'minim', dots: 1 }] }],
+    ['Triplet: 3 quavers in the time of 2 — look for the bracket and 3',
+      { type: 'staff', clef: 'treble', timeSig: '2/4', notes: ['E5','E5','E5'].map((name) => ({ name, dur: 'quaver' })), brackets: [{ from: 0, to: 2, label: '3' }] }],
+    ['6/8 groups in two dotted beats: 3 + 3 quavers beamed',
+      { type: 'staff', clef: 'treble', timeSig: '6/8', notes: Array.from({length:6},() => ({ name: 'E5', dur: 'quaver' })), beams: [3, 3] }],
+  ],
+  2: [
+    ['Treble clef lines E G B D F — spiral wraps the G line',
+      { type: 'staff', clef: 'treble', notes: ['E4','G4','B4','D5','F5'].map((name) => ({ name, dur: 'minim' })) }],
+    ['Bass clef lines G B D F A — two dots straddle the F line',
+      { type: 'staff', clef: 'bass', notes: ['G2','B2','D3','F3','A3'].map((name) => ({ name, dur: 'minim' })) }],
+    ['Alto clef: middle line is middle C (C4)',
+      { type: 'staff', clef: 'alto', notes: ['C4','D4','E4','F4','G4'].map((name) => ({ name, dur: 'minim' })) }],
+    ['Tenor clef: 4th line up is middle C',
+      { type: 'staff', clef: 'tenor', notes: ['C4','D4','E4','F4','G4'].map((name) => ({ name, dur: 'minim' })) }],
+  ],
+  3: [
+    ['B♭ clarinet part written in D major sounds in C major (down a major 2nd)',
+      { type: 'staff', clef: 'treble', keySig: 2, notes: ['D5','E5','F♯5','G5'].map((name) => ({ name, dur: 'crotchet' })) }],
+    ['Concert pitch of the same phrase: C major, no sharps',
+      { type: 'staff', clef: 'treble', notes: ['C5','D5','E5','F5'].map((name) => ({ name, dur: 'crotchet' })) }],
+  ],
+  4: [
+    ['G major scale — one sharp (F♯) in the key signature',
+      { type: 'staff', clef: 'treble', keySig: 1, notes: ['G4','A4','B4','C5','D5','E5','F♯5','G5'].map((name) => ({ name, dur: 'crotchet' })) }],
+    ['A harmonic minor — raised 7th (G♯) as an accidental, no key signature',
+      { type: 'staff', clef: 'treble', notes: ['A4','B4','C5','D5','E5','F5','G♯5','A5'].map((name) => ({ name, dur: 'crotchet' })) }],
+    ['E♭ major key signature — B♭, E♭, A♭ in that order',
+      { type: 'staff', clef: 'treble', keySig: -3, notes: [{ name: 'E♭5', dur: 'semibreve' }] }],
+  ],
+  5: [
+    ['Perfect 5th C–G (7 semitones) and minor 6th E–C (8 semitones)',
+      { type: 'staff', clef: 'treble', notes: ['C4','G4','E4','C5'].map((name) => ({ name, dur: 'minim' })) }],
+    ['Compound interval: major 10th = octave + major 3rd (C4–E5)',
+      { type: 'staff', clef: 'treble', notes: ['C4','E5'].map((name) => ({ name, dur: 'minim' })) }],
+  ],
+  6: [
+    ['Chords I–IV–V–I in C major on the grand staff',
+      { type: 'grandStaff', keySig: 0,
+        treble: [['E4','G4','C5'],['F4','A4','C5'],['G4','B4','D5'],['E4','G4','C5']].flatMap((ch, ci) => ch.map((name, i) => ({ name, dur: 'minim', at: ci, chordTone: i > 0 }))),
+        bass: ['C3','F3','G3','C3'].map((name, ci) => ({ name, dur: 'minim', at: ci })) }],
+    ['Perfect cadence V–I: dominant chord falls home to tonic',
+      { type: 'grandStaff', keySig: 0,
+        treble: [['G4','B4','D5'],['E4','G4','C5']].flatMap((ch, ci) => ch.map((name, i) => ({ name, dur: 'minim', at: ci, chordTone: i > 0 }))),
+        bass: ['G3','C3'].map((name, ci) => ({ name, dur: 'minim', at: ci })) }],
+  ],
+  7: [
+    ['Written-out trill on E: rapid E–F–E–F… ending on E',
+      { type: 'staff', clef: 'treble', notes: ['E5','F5','E5','F5','E5'].map((name) => ({ name, dur: 'semiquaver' })), brackets: [{ from: 0, to: 4, label: 'trill' }] }],
+    ['Upper mordent E–F–E; lower mordent E–D–E; turn F–E–D–E',
+      { type: 'staff', clef: 'treble', notes: ['E5','F5','E5','E5','D5','E5','F5','E5','D5','E5'].map((name) => ({ name, dur: 'semiquaver' })) }],
+  ],
+  8: [
+    ['Grand staff extract: read bar numbers, key signature, and both hands together',
+      { type: 'grandStaff', keySig: 1,
+        treble: ['G4','B4','D5','B4'].map((name) => ({ name, dur: 'crotchet' })),
+        bass: [{ name: 'G2', dur: 'semibreve' }] }],
+  ],
+};
+
+function figuresHtml(i) {
+  const figs = FIGURES[i];
+  if (!figs) return '';
+  return figs.map(([caption, spec]) =>
+    `<figure class="cheat-figure">${renderDiagram(spec)}<figcaption>${caption}</figcaption></figure>`).join('');
+}
+
 export const CHEAT_SHEET = [
   {
     id: 'intervals-cheatsheet',
@@ -302,6 +384,6 @@ export function cheatSheetHtml(openChapter = null) {
     ${CHEAT_SHEET.map((s, i) => `
       <details class="cheat-section" id="cheat-section-${i}" ${(openChapter == null ? i === 0 : i === openChapter || (openChapter === 5 && i === 0)) ? 'open' : ''}>
         <summary>${s.title}</summary>
-        <div class="cheat-body">${s.body}</div>
+        <div class="cheat-body">${figuresHtml(i)}${s.body}</div>
       </details>`).join('')}`;
 }

@@ -340,3 +340,6 @@ h2 { margin: 0.2em 0 0.4em; }
 .cheat-body h3 { margin: 14px 0 6px; }
 .notation .clef-label { font-size: 13px; font-weight: 700; fill: #78909c; }
 .notation .dot { fill: #263238; }
+.cheat-figure { margin: 10px 0; padding: 8px; background: #fffdf5; border: 1px solid #e0d6b8; border-radius: 10px; }
+.cheat-figure figcaption { font-size: 0.85rem; font-weight: 650; margin-top: 4px; }
+.cheat-figure .notation { width: 100%; height: auto; }
