@@ -166,6 +166,11 @@ for (const [flat, sharp] of Object.entries({ 'D♭': 'C♯', 'E♭': 'D♯', 'G�
   if (reg.includes("type: 'grand'")) fail('reviewFindings', "golden spec type 'grand' is not a renderer type");
   if (/beams: \[\[/.test(reg)) fail('reviewFindings', 'golden beams must be group sizes, not index pairs');
 }
+{
+  const fs = await import('node:fs');
+  const theory = fs.readFileSync(new URL('../js/theory.js', import.meta.url), 'utf8');
+  if (!theory.includes('dotted-crotchet beat becoming a crotchet beat')) fail('rewriteStem', 'rewrite stem must name beat-unit conversion (else 2/2, 3/2, 6/4 also fit)');
+}
 console.log(`QC audit: ${checked} generated questions checked.`);
 if (errors.length) {
   console.error(`\n${errors.length} QC failure(s):`);

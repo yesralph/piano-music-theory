@@ -318,7 +318,7 @@ function ch1Text(rng, diff) {
     ]);
     const compound = ['6/8','9/8','12/8'].includes(from);
     return mcq(rng, { ...base,
-      stem: `Here is a bar in ${compound ? 'compound' : 'simple'} time (${from}). Tick (✓) one box: which time signature shows the same bar correctly rewritten in ${compound ? 'simple' : 'compound'} time, keeping the same number of beats?`,
+      stem: `Here is a bar in ${compound ? 'compound' : 'simple'} time (${from}). Tick (✓) one box: which time signature shows the same bar correctly rewritten in ${compound ? 'simple' : 'compound'} time, keeping the same number of beats, with each ${compound ? 'dotted-crotchet beat becoming a crotchet beat' : 'crotchet beat becoming a dotted-crotchet beat'}?`,
       diagram: { type: 'staff', clef: 'treble', timeSig: from, notes: [] },
       explanation: 'Compound beats divide in three, simple beats in two. Keep the beat count, change the division: 6/8↔2/4, 9/8↔3/4, 12/8↔4/4.',
     }, to, wrong);
