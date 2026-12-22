@@ -296,11 +296,14 @@ function ch1Text(rng, diff) {
     }, ans, wrong);
   }
   if (variant === 'circleSig') {
+    const pitch = pick(rng, ['E5','G4','A4','C5','D5']);
     const [notes, sig, wrong] = pick(rng, [
-      [Array(7).fill({ name: 'E5', dur: 'quaver' }), '7/8', ['5/8', '7/4', '6/8']],
-      [Array(5).fill({ name: 'E5', dur: 'quaver' }), '5/8', ['5/4', '6/8', '7/8']],
-      [[{ name: 'E5', dur: 'minim' }, { name: 'E5', dur: 'crotchet', dotted: true }, { name: 'E5', dur: 'quaver' }], '4/4', ['3/4', '6/8', '5/4']],
-      [Array(9).fill({ name: 'E5', dur: 'quaver' }), '9/8', ['9/4', '6/8', '12/8']],
+      [Array(7).fill({ name: pitch, dur: 'quaver' }), '7/8', ['5/8', '7/4', '6/8']],
+      [Array(5).fill({ name: pitch, dur: 'quaver' }), '5/8', ['5/4', '6/8', '7/8']],
+      [[{ name: pitch, dur: 'minim' }, { name: pitch, dur: 'crotchet', dotted: true }, { name: pitch, dur: 'quaver' }], '4/4', ['3/4', '6/8', '5/4']],
+      [Array(9).fill({ name: pitch, dur: 'quaver' }), '9/8', ['9/4', '6/8', '12/8']],
+      [[{ name: pitch, dur: 'crotchet', dotted: true }, { name: pitch, dur: 'crotchet', dotted: true }], '6/8', ['3/4', '6/4', '9/8']],
+      [[{ name: pitch, dur: 'minim' }, { name: pitch, dur: 'crotchet' }], '3/4', ['4/4', '6/8', '3/2']],
     ]);
     return mcq(rng, { ...base,
       stem: 'Circle the correct time signature for this bar.',
@@ -319,7 +322,9 @@ function ch1Text(rng, diff) {
     const compound = ['6/8','9/8','12/8'].includes(from);
     return mcq(rng, { ...base,
       stem: `Here is a bar in ${compound ? 'compound' : 'simple'} time (${from}). Tick (✓) one box: which time signature shows the same bar correctly rewritten in ${compound ? 'simple' : 'compound'} time, keeping the same number of beats, with each ${compound ? 'dotted-crotchet beat becoming a crotchet beat' : 'crotchet beat becoming a dotted-crotchet beat'}?`,
-      diagram: { type: 'staff', clef: 'treble', timeSig: from, notes: [] },
+      diagram: { type: 'staff', clef: 'treble', timeSig: from,
+        notes: Array.from({ length: compound ? Number(from[0]) / 3 : Number(from[0]) },
+          () => ({ name: 'E5', dur: 'crotchet', dotted: compound })) },
       explanation: 'Compound beats divide in three, simple beats in two. Keep the beat count, change the division: 6/8↔2/4, 9/8↔3/4, 12/8↔4/4.',
     }, to, wrong);
   }
@@ -508,11 +513,12 @@ function ch5Text(rng, diff) {
     const compound = diff >= 3 && rng() < 0.5;
     const target = compound ? transposeNote(upper, 7, 12) : upper;
     const label = compound ? `compound ${intervalLabel(interval)}` : intervalLabel(interval);
-    const wrongNotes = shuffle(rng, INTERVALS.filter((i) => i !== interval)).slice(0, 3)
-      .map((i) => { const n = transposeNote(lower, i[0] - 1, i[2]); return compound ? transposeNote(n, 7, 12) : n; })
-      .filter((n) => n !== target && !/𝄫|𝄪/.test(n));
+    const near = [transposeNote(target, 0, 1), transposeNote(target, 0, -1),
+      transposeNote(target, 1, 2), transposeNote(target, -1, -2)];
+    const wrongNotes = shuffle(rng, near)
+      .filter((n) => n !== target && !/𝄫|𝄪|C♭|F♭|E♯|B♯/.test(n)).slice(0, 3);
     return mcq(rng, { ...base,
-      stem: `Write the note a ${label} above the given note. Tick (✓) one box to choose the note-head you would drag onto the stave.`,
+      stem: `Write the note a ${label} above the given note. Tick (✓) one box to choose the note you would write.`,
       diagram: { type: 'staff', clef: 'treble', notes: [{ name: lower, dur: 'minim' }] },
       explanation: `Count ${interval[0] + (compound ? 7 : 0)} letter names up from ${lower[0]}, then adjust the accidental for ${interval[1]}: ${target}.`,
     }, target, wrongNotes);
