@@ -300,14 +300,14 @@ function ch1Text(rng, diff) {
     const [notes, sig, wrong] = pick(rng, [
       [Array(7).fill({ name: pitch, dur: 'quaver' }), '7/8', ['5/8', '7/4', '6/8']],
       [Array(5).fill({ name: pitch, dur: 'quaver' }), '5/8', ['5/4', '6/8', '7/8']],
-      [[{ name: pitch, dur: 'minim' }, { name: pitch, dur: 'crotchet', dotted: true }, { name: pitch, dur: 'quaver' }], '4/4', ['3/4', '6/8', '5/4']],
+      [[{ name: pitch, dur: 'minim' }, { name: pitch, dur: 'crotchet', dotted: true }, { name: pitch, dur: 'quaver' }], '4/4', ['3/4', '2/4', '5/4']],
       [Array(9).fill({ name: pitch, dur: 'quaver' }), '9/8', ['9/4', '6/8', '12/8']],
-      [[{ name: pitch, dur: 'crotchet', dotted: true }, { name: pitch, dur: 'crotchet', dotted: true }], '6/8', ['3/4', '6/4', '9/8']],
-      [[{ name: pitch, dur: 'minim' }, { name: pitch, dur: 'crotchet' }], '3/4', ['4/4', '6/8', '3/2']],
+      [[{ name: pitch, dur: 'crotchet', dotted: true }, { name: pitch, dur: 'crotchet', dotted: true }], '6/8', ['2/4', '6/4', '9/8']],
+      [[{ name: pitch, dur: 'minim' }, { name: pitch, dur: 'crotchet' }], '3/4', ['4/4', '2/4', '3/2']],
     ]);
     return mcq(rng, { ...base,
       stem: 'Circle the correct time signature for this bar.',
-      diagram: { type: 'staff', clef: 'treble', notes, beams: sig.endsWith('/8') ? defaultGrouping(Number(sig[0]),8) : undefined },
+      diagram: { type: 'staff', clef: 'treble', notes, beams: notes.every((n) => n.dur === 'quaver') ? defaultGrouping(parseInt(sig), 8) : undefined },
       explanation: `Add the note values up: they fill exactly one bar of ${sig}.`,
     }, sig, wrong);
   }

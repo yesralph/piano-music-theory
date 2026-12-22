@@ -171,6 +171,19 @@ for (const [flat, sharp] of Object.entries({ 'D♭': 'C♯', 'E♭': 'D♯', 'G�
   const theory = fs.readFileSync(new URL('../js/theory.js', import.meta.url), 'utf8');
   if (!theory.includes('dotted-crotchet beat becoming a crotchet beat')) fail('rewriteStem', 'rewrite stem must name beat-unit conversion (else 2/2, 3/2, 6/4 also fit)');
 }
+{
+  const { generateQuestion, makeRng } = await import('../js/theory.js');
+  const totals = { '2/4':2,'3/4':3,'4/4':4,'5/4':5,'3/2':6,'6/4':6,'5/8':2.5,'6/8':3,'7/8':3.5,'9/8':4.5,'12/8':6,'7/4':7,'9/4':9,'12/4':12,'2/2':4,'3/8':1.5,'4/8':2,'6/2':12 };
+  for (let i = 0; i < 4000; i++) {
+    const q = generateQuestion({ chapter: 1, kind: 'text', difficulty: 2, rng: makeRng(i * 7 + 1) });
+    if (q.stem.startsWith('Circle the correct time signature')) {
+      const ts = q.choices.map((c) => totals[c.label]);
+      if (new Set(ts).size !== ts.length) fail('circleSigTotals', `equal-duration choices ${q.choices.map(c=>c.label)}`);
+      const beams = q.diagram.beams;
+      if (beams && beams.reduce((a,b)=>a+b,0) !== q.diagram.notes.length) fail('circleSigTotals', 'beam groups do not sum to note count');
+    }
+  }
+}
 console.log(`QC audit: ${checked} generated questions checked.`);
 if (errors.length) {
   console.error(`\n${errors.length} QC failure(s):`);
