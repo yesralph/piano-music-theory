@@ -323,7 +323,7 @@ function ch1Text(rng, diff) {
     return mcq(rng, { ...base,
       stem: `Here is a bar in ${compound ? 'compound' : 'simple'} time (${from}). Tick (✓) one box: which time signature shows the same bar correctly rewritten in ${compound ? 'simple' : 'compound'} time, keeping the same number of beats, with each ${compound ? 'dotted-crotchet beat becoming a crotchet beat' : 'crotchet beat becoming a dotted-crotchet beat'}?`,
       diagram: { type: 'staff', clef: 'treble', timeSig: from,
-        notes: Array.from({ length: compound ? Number(from[0]) / 3 : Number(from[0]) },
+        notes: Array.from({ length: compound ? parseInt(from) / 3 : parseInt(from) },
           () => ({ name: 'E5', dur: 'crotchet', dotted: compound })) },
       explanation: 'Compound beats divide in three, simple beats in two. Keep the beat count, change the division: 6/8↔2/4, 9/8↔3/4, 12/8↔4/4.',
     }, to, wrong);
@@ -515,8 +515,8 @@ function ch5Text(rng, diff) {
     const label = compound ? `compound ${intervalLabel(interval)}` : intervalLabel(interval);
     const near = [transposeNote(target, 0, 1), transposeNote(target, 0, -1),
       transposeNote(target, 1, 2), transposeNote(target, -1, -2)];
-    const wrongNotes = shuffle(rng, near)
-      .filter((n) => n !== target && !/𝄫|𝄪|C♭|F♭|E♯|B♯/.test(n)).slice(0, 3);
+    const wrongNotes = shuffle(rng, [...near, transposeNote(target, 2, 4), transposeNote(target, -2, -3)])
+      .filter((n, i, a) => n !== target && a.indexOf(n) === i && !/𝄫|𝄪|C♭|F♭|E♯|B♯/.test(n)).slice(0, 3);
     return mcq(rng, { ...base,
       stem: `Write the note a ${label} above the given note. Tick (✓) one box to choose the note you would write.`,
       diagram: { type: 'staff', clef: 'treble', notes: [{ name: lower, dur: 'minim' }] },
