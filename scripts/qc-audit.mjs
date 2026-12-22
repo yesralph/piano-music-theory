@@ -138,6 +138,12 @@ for (let seed = 0; seed < 3000; seed++) {
   if (Math.abs(y - 55) > 1) fail('keySig', `treble F# baseline y=${y}, expected 55 (top line)`);
 }
 
+// Every flat-spelled black-key note must map to a sharp-labelled key,
+// otherwise scale demos play notes with no visual flash.
+for (const [flat, sharp] of Object.entries({ 'D♭': 'C♯', 'E♭': 'D♯', 'G♭': 'F♯', 'A♭': 'G♯', 'B♭': 'A♯' })) {
+  const game = await import('node:fs').then((fs) => fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8'));
+  if (!game.includes(`'${flat}': '${sharp}'`)) fail('flatKeyFlash', `${flat} has no key mapping`);
+}
 console.log(`QC audit: ${checked} generated questions checked.`);
 if (errors.length) {
   console.error(`\n${errors.length} QC failure(s):`);

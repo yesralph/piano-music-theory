@@ -119,8 +119,12 @@ function pianoHtml({ reference = null } = {}) {
  * Flash one key as a distinct tap: press, then release with a clear gap
  * before the next hit — rapid/repeated notes never smear into solid colour.
  */
+const FLAT_TO_SHARP = { 'D♭': 'C♯', 'E♭': 'D♯', 'G♭': 'F♯', 'A♭': 'G♯', 'B♭': 'A♯' };
 function flashKey(note, hand = 'RH', holdMs = 220) {
-  const el = app.querySelector(`.key[data-note="${CSS.escape(note)}"]`);
+  // Black keys are labelled with sharps; a flat-spelled note (E♭ in C minor)
+  // must still light its key.
+  const keyNote = FLAT_TO_SHARP[note.slice(0, 2)] ? FLAT_TO_SHARP[note.slice(0, 2)] + note.slice(2) : note;
+  const el = app.querySelector(`.key[data-note="${CSS.escape(keyNote)}"]`);
   if (!el) return;
   el.classList.remove('flash-lh', 'flash-rh', 'flash-free');
   void el.offsetWidth; // restart the press animation on repeated notes
