@@ -66,7 +66,7 @@ function keySignatureSvg(count, clef, bottomY, x) {
   accidentals.forEach((acc, i) => {
     const y = bottomY - steps[i] * (LINE_GAP / 2);
     const symbol = acc.includes('♯') ? '♯' : '♭';
-    svg += `<text x="${x + i * 13}" y="${y + 6}" class="accidental">${symbol}</text>`;
+    svg += `<text x="${x + i * 13}" y="${y + 9}" class="accidental">${symbol}</text>`;
   });
   return { svg, width: accidentals.length * 13 + 6 };
 }
@@ -94,7 +94,7 @@ function noteSvg(note, clef, bottomY, x, { beamed = false, keyAccidentals = {}, 
   const toPrint = accidental !== inKey ? (accidental || '♮') : '';
   barAccidentals[letter] = accidental;
   if (toPrint) {
-    svg += `<text x="${x - 20}" y="${y + 6}" class="accidental">${toPrint}</text>`;
+    svg += `<text x="${x - 20}" y="${y + 9}" class="accidental">${toPrint}</text>`;
   }
   const rx = note.small ? 5 : 7.5; const ry = note.small ? 3.6 : 5.2;
   svg += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-18 ${x} ${y})"

@@ -134,8 +134,8 @@ for (let seed = 0; seed < 3000; seed++) {
 {
   const svg = renderDiagram({ type: 'staff', clef: 'treble', keySig: 1, notes: [] });
   const y = Number(/class="accidental"/.exec(svg) && /y="([\d.]+)" class="accidental"/.exec(svg)[1]);
-  // originY=46 top line, accidental baseline = lineY + 6
-  if (Math.abs(y - 52) > 1) fail('keySig', `treble F# baseline y=${y}, expected 52 (top line)`);
+  // originY=46 top line, accidental baseline = lineY + 9 (glyph centre on line)
+  if (Math.abs(y - 55) > 1) fail('keySig', `treble F# baseline y=${y}, expected 55 (top line)`);
 }
 
 console.log(`QC audit: ${checked} generated questions checked.`);
