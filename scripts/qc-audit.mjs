@@ -184,6 +184,14 @@ for (const [flat, sharp] of Object.entries({ 'D♭': 'C♯', 'E♭': 'D♯', 'G�
     }
   }
 }
+// Save-status surfacing: persist must record failure, chip must exist,
+// and background/close must flush (Muse-version save-loss bug class).
+{
+  const src = await import('node:fs').then(fs => fs.readFileSync(new URL('../js/game.js', import.meta.url), 'utf8'));
+  for (const needle of ['saveStatus', 'save-chip', 'pagehide', 'visibilitychange']) {
+    if (!src.includes(needle)) { console.error('FAIL save-status missing', needle); process.exitCode = 1; }
+  }
+}
 console.log(`QC audit: ${checked} generated questions checked.`);
 if (errors.length) {
   console.error(`\n${errors.length} QC failure(s):`);

@@ -35,9 +35,23 @@ try {
 } catch { /* private mode etc. — play without saving */ }
 setVolume(save.volume);
 
+let saveStatus = 'unknown'; // 'unknown' until a write succeeds | 'saved' | 'failed'
 function persist() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* ignore */ }
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    saveStatus = 'saved';
+  } catch {
+    saveStatus = 'failed'; // never swallow: the chip warns the player
+  }
 }
+const saveChipHtml = () => `<span class="save-chip-wrap">${saveStatus === 'saved'
+  ? '<span class="save-chip">Saved ✓</span>'
+  : `<span class="save-chip warn">⚠ Progress isn't saving on this device — ask a grown-up</span>
+     <button class="btn small" data-retry-save>Retry save</button>`}</span>`;
+persist(); // startup probe: never claim Saved ✓ until a write succeeds
+// Flush on background/close so quitting mid-round never loses progress.
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+window.addEventListener('pagehide', persist);
 
 const grooveOf = (chapter) => Math.min(ENCOUNTERS_PER_DISTRICT, save.groove[chapter] ?? 0);
 
@@ -78,6 +92,15 @@ let timers = [];
 const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
 function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 function render(html) { clearTimers(); app.innerHTML = html; window.scrollTo(0, 0); }
+app.addEventListener('click', (e) => {
+  if (e.target.closest('[data-retry-save]')) {
+    persist();
+    document.querySelectorAll('.save-chip-wrap').forEach((el) => {
+      const tmp = document.createElement('span'); tmp.innerHTML = saveChipHtml();
+      el.replaceWith(...tmp.childNodes);
+    });
+  }
+});
 
 /** Filled-shape explorer character (backpack, headphones, cap, rolled score). */
 const explorerSvg = (cls = 'explorer') => `
@@ -353,6 +376,7 @@ function showHome() {
       <span>Collectibles: ${save.collectibles.length}</span>
       <span>Best combo: ${save.bestCombo}</span>
       <span>Points: ${save.score}</span>
+      ${saveChipHtml()}
       ${accuracy() !== null ? `<span>Accuracy: ${accuracy()}%</span>` : ''}
     </div>
   </header>
@@ -441,6 +465,7 @@ function showDistrict(chapter) {
     <h1>${esc(district.name)}</h1>
     <p>${esc(district.intro)}</p>
     <p><button class="btn small" id="review-district">📖 Review the ${esc(CHAPTER_TOPICS[chapter])} pages first</button></p>
+    ${saveChipHtml()}
     <div class="groove-meter" aria-label="District groove ${groove} of ${ENCOUNTERS_PER_DISTRICT}">
       ${Array.from({ length: ENCOUNTERS_PER_DISTRICT }, (_, i) =>
         `<span class="groove-dot ${i < groove ? 'lit' : ''}"></span>`).join('')}
@@ -544,6 +569,7 @@ function showResult() {
   <section class="card result">
     <p class="eyebrow">${mode === 'adventure' ? 'Festival review' : mode === 'battle' ? 'Recital Duel result' : 'Piano Studio report'}</p>
     <h1>${correct} / ${index} correct · ${points} points</h1>
+    <p>${saveChipHtml()}</p>
     ${grooveNote}
     ${mode === 'exam' ? `<table class="cheat-table"><thead><tr><th>Section</th><th>Score</th><th>Review</th></tr></thead><tbody>
       ${Object.entries(session.sectionStats).sort((a, b) => a[0] - b[0]).map(([ch, st]) =>
@@ -585,6 +611,7 @@ function showQuestion(q, { retry }) {
     <button class="btn small ghost" id="quit">← ${session.mode === 'adventure' ? esc(district.name) : 'Map'}</button>
     <span>${esc(district.name)} · ${esc(q.topic)}${session.mode === 'adventure' ? ` · Round ${session.index + 1} of ${session.total} · ${ROUND_NAMES[q.kind] ?? 'Game'}` : ''}</span>
     <span>Combo ×${session.combo} · ${session.points} pts ${battleClock}</span>
+    ${saveChipHtml()}
     ${session.mode !== 'battle' ? `<button class="btn small ghost" id="open-cheat-q">📖 Review: ${esc(CHAPTER_TOPICS[q.chapter])}</button>` : ''}
   </header>
   ${session.hotspot && session.mode === 'adventure'
@@ -610,6 +637,14 @@ function showQuestion(q, { retry }) {
 
   app.querySelector('#open-cheat-q')?.addEventListener('click', () => openCheatSheet(q.chapter));
   app.querySelector('#quit').addEventListener('click', () => {
+    const warn = session.mode === 'exam'
+      ? 'Leave the mock exam? Your points are saved, but this exam will not be scored.'
+      : session.mode === 'battle'
+        ? 'Leave the Recital Duel? Your points are saved, but this duel will not be scored.'
+        : session.mode === 'adventure' && session.index > 0
+          ? 'Leave this encounter? Your points are saved, but no groove shard until you finish it.'
+          : null;
+    if (warn && !window.confirm(warn)) return;
     clearInterval(session.battleTimer);
     session.mode === 'adventure' ? showDistrict(q.chapter) : showHome();
   });
